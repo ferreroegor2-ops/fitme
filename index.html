@@ -30,10 +30,10 @@
     }
 
     .app {
-      max-width: 480px;
+      max-width: 520px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 24px 20px 40px;
+      padding: 20px 18px 44px;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -44,9 +44,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 16px;
+      gap: 10px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .brand {
@@ -58,12 +59,31 @@
       letter-spacing: 0.04em;
     }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .score-pill {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       border: 1.5px solid var(--fg);
       border-radius: 999px;
-      padding: 4px 12px;
+      padding: 4px 11px;
+      white-space: nowrap;
+    }
+
+    .board-jump {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--soft);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      cursor: pointer;
+      font-family: inherit;
       white-space: nowrap;
     }
 
@@ -86,27 +106,34 @@
 
     /* Typography */
     h1 {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     h2 {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       margin-bottom: 6px;
     }
 
+    h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 8px;
+    }
+
     .subtitle {
       color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 24px;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
     }
 
     .jp-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.14em;
       color: var(--muted);
@@ -120,21 +147,21 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      margin: 12px 0 28px;
+      margin: 6px 0 20px;
     }
 
     .enso-wrap svg {
-      width: 72px;
-      height: 72px;
-      margin-bottom: 12px;
+      width: 68px;
+      height: 68px;
+      margin-bottom: 10px;
     }
 
     /* Mode Selector */
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
     .mode-btn {
@@ -142,7 +169,7 @@
       color: var(--fg);
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 18px 12px;
+      padding: 15px 10px;
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -150,13 +177,13 @@
     }
 
     .mode-btn .icon {
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .mode-btn .label {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       display: block;
     }
@@ -167,22 +194,66 @@
       border-color: var(--fg);
     }
 
-    /* Input */
+    /* Team Selector */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .team-btn {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .team-btn.selected {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .team-members-box {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .team-members-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Input & Select */
     .field {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .field label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .field input {
+    .field input,
+    .field select {
       width: 100%;
-      padding: 14px 16px;
-      font-size: 1rem;
+      padding: 13px 15px;
+      font-size: 0.98rem;
       border: 1.5px solid var(--border);
       border-radius: 12px;
       background: var(--bg);
@@ -192,7 +263,8 @@
       font-family: inherit;
     }
 
-    .field input:focus {
+    .field input:focus,
+    .field select:focus {
       border-color: var(--fg);
     }
 
@@ -207,8 +279,8 @@
     /* Buttons */
     .btn {
       width: 100%;
-      padding: 16px;
-      font-size: 1rem;
+      padding: 15px;
+      font-size: 0.98rem;
       font-weight: 600;
       border-radius: 12px;
       border: 1.5px solid var(--fg);
@@ -232,19 +304,25 @@
       color: var(--fg);
     }
 
+    .btn-small {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
     .btn-stack {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: auto;
-      padding-top: 20px;
+      margin-top: 16px;
     }
 
     /* Circuit Overview */
     .station-list {
       position: relative;
       padding-left: 28px;
-      margin: 8px 0 20px;
+      margin: 8px 0 18px;
     }
 
     .station-list::before {
@@ -259,7 +337,7 @@
 
     .station-item {
       position: relative;
-      padding: 10px 0 14px;
+      padding: 9px 0 12px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -270,7 +348,7 @@
     .station-dot {
       position: absolute;
       left: -25px;
-      top: 15px;
+      top: 14px;
       width: 13px;
       height: 13px;
       border-radius: 50%;
@@ -280,11 +358,11 @@
 
     .station-title {
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
     }
 
     .station-meta {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
     }
 
@@ -292,14 +370,9 @@
       border: 1px solid var(--border);
       background: var(--soft);
       border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 0.86rem;
-      margin-bottom: 16px;
-    }
-
-    .rules-box strong {
-      display: inline-block;
-      margin-right: 4px;
+      padding: 13px 15px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
     }
 
     /* Active Exercise */
@@ -307,7 +380,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -321,7 +394,7 @@
       background: var(--border);
       border-radius: 2px;
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .progress-fill {
@@ -331,22 +404,35 @@
       transition: width 0.3s ease;
     }
 
+    .team-banner {
+      border: 1px solid var(--fg);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      background: var(--soft);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     .illustration-card {
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--bg);
-      margin: 12px 0 18px;
-      min-height: 155px;
+      margin: 10px 0 14px;
+      min-height: 145px;
     }
 
     .illustration-card svg {
       width: 100%;
       max-width: 240px;
-      height: 130px;
+      height: 124px;
     }
 
     .timer-box {
@@ -355,12 +441,12 @@
       justify-content: space-between;
       border: 1.5px solid var(--fg);
       border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
     }
 
     .timer-display {
-      font-size: 2.3rem;
+      font-size: 2.2rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.04em;
@@ -392,14 +478,14 @@
 
     .instructions {
       list-style: none;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .instructions li {
       position: relative;
       padding-left: 16px;
-      font-size: 0.92rem;
-      margin-bottom: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 7px;
       color: #222;
     }
 
@@ -411,11 +497,108 @@
     }
 
     .objective-note {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--muted);
       border-left: 2px solid var(--fg);
       padding-left: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* Dashboard / Live Feed */
+    .dashboard-section {
+      border: 1.5px solid var(--fg);
+      border-radius: 16px;
+      padding: 15px;
+      background: var(--bg);
+      margin-top: 22px;
+    }
+
+    .dashboard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .pill-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid var(--fg);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .participants-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .participant-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      background: var(--soft);
+      font-size: 0.86rem;
+    }
+
+    .participant-name {
+      font-weight: 700;
+    }
+
+    .participant-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .participant-pts {
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .log-list {
+      list-style: none;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .log-item {
+      border-left: 2.5px solid var(--fg);
+      background: var(--soft);
+      padding: 8px 11px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+    }
+
+    .log-time {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--muted);
     }
 
     /* Summary Cards */
@@ -423,7 +606,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin: 18px 0 22px;
+      margin: 16px 0 20px;
     }
 
     .stat-card {
@@ -434,13 +617,13 @@
     }
 
     .stat-val {
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: 700;
       line-height: 1.1;
     }
 
     .stat-lbl {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
@@ -450,9 +633,9 @@
     .reflection-box {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
       background: var(--soft);
-      font-size: 0.9rem;
+      font-size: 0.89rem;
     }
 
     .reflection-box ul {
@@ -498,9 +681,9 @@
 
     .footer-note {
       text-align: center;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-top: 22px;
+      margin-top: 18px;
     }
   </style>
 </head>
@@ -514,7 +697,10 @@
         </svg>
         <span>FitMe'</span>
       </div>
-      <div class="score-pill" id="header-score" style="display:none;">0 pts</div>
+      <div class="topbar-right">
+        <button type="button" class="board-jump" onclick="scrollToDashboard()">Tableau</button>
+        <div class="score-pill" id="header-score" style="display:none;">0 pts</div>
+      </div>
     </header>
 
     <!-- SCREEN 1: WELCOME -->
@@ -546,6 +732,22 @@
         <div class="error-msg" id="name-error"></div>
       </div>
 
+      <span class="jp-label">3. Équipe (optionnel — gagnez ensemble)</span>
+      <div class="team-grid">
+        <button type="button" class="team-btn selected" data-team="solo" onclick="selectTeamSize('solo')">Solo</button>
+        <button type="button" class="team-btn" data-team="duo" onclick="selectTeamSize('duo')">Duo (2)</button>
+        <button type="button" class="team-btn" data-team="trio" onclick="selectTeamSize('trio')">Trio (3)</button>
+      </div>
+
+      <div class="team-members-box" id="team-members-box" style="display:none;">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="input-team-name">Nom de l'équipe</label>
+          <input id="input-team-name" type="text" placeholder="Ex. Équipe Matin" maxlength="30" />
+        </div>
+        <label style="font-size:0.82rem; font-weight:600;">Coéquipier(s) — saisissez un prénom ou choisissez un participant</label>
+        <div class="team-members-grid" id="team-mates-inputs"></div>
+      </div>
+
       <div class="btn-stack">
         <button type="button" class="btn btn-primary" onclick="goToOverview()">Continuer</button>
       </div>
@@ -557,6 +759,8 @@
       <span class="jp-label" id="overview-mode-label">Séance collective</span>
       <h2 id="overview-greeting">Bonjour !</h2>
       <p class="subtitle">Voici votre parcours sous forme de stations. Dès que vous êtes prêt(e), appuyez sur Commencer.</p>
+
+      <div class="rules-box" id="overview-team-summary" style="display:none;"></div>
 
       <div class="rules-box">
         <div><strong>1er tour :</strong> 2:00 par station · <strong>+15 pts</strong> / exercice</div>
@@ -580,6 +784,8 @@
       <div class="progress-bar">
         <div class="progress-fill" id="ex-progress"></div>
       </div>
+
+      <div class="team-banner" id="ex-team-banner" style="display:none;"></div>
 
       <h2 id="ex-title"></h2>
       <div class="station-meta" id="ex-subtitle"></div>
@@ -669,13 +875,38 @@
       </div>
       <p class="footer-note">Prochaines séances collectives : chaque samedi matin vers 10h30 / 11h</p>
     </section>
+
+    <!-- PERSISTENT DASHBOARD (Participants, Teams & Activity Log) -->
+    <aside class="dashboard-section" id="dashboard-section" aria-label="Tableau de bord en direct">
+      <div class="dashboard-head">
+        <div>
+          <span class="jp-label" style="margin-bottom:2px;">Journal persistant</span>
+          <h3 style="margin-bottom:0;">Tableau de bord</h3>
+        </div>
+        <span class="pill-badge" id="dashboard-count">0 participant</span>
+      </div>
+
+      <span class="jp-label">Participants & équipes (points communs)</span>
+      <div class="participants-list" id="participants-list"></div>
+
+      <span class="jp-label">Activités récentes</span>
+      <ul class="log-list" id="activity-log"></ul>
+
+      <div class="dashboard-actions">
+        <span>Conservé sur cet appareil (localStorage)</span>
+        <button type="button" class="btn btn-secondary btn-small" onclick="clearSavedBoard()">Réinitialiser le tableau</button>
+      </div>
+    </aside>
   </div>
 
   <div class="toast" id="toast">+15 pts</div>
 
   <script>
+    const STORAGE_KEY = "fitme_board_v1";
+
     const EXERCISES = [
       {
+        shortLabel: "l'exercice 1",
         title: "1. Réveil ample haut du corps & bassin",
         subtitle: "Échauffement debout · Mouvement ample & lent",
         objective: "Délier chaque articulation en douceur et ouvrir le buste.",
@@ -700,6 +931,7 @@
         </svg>`
       },
       {
+        shortLabel: "l'exercice 1 bis",
         title: "1 bis. Étirement bras derrière la tête",
         subtitle: "Étirement debout · Ouverture & inclinaison",
         objective: "Ouvrir la cage thoracique, libérer les épaules et étirer les flancs.",
@@ -723,6 +955,7 @@
         </svg>`
       },
       {
+        shortLabel: "l'exercice 2",
         title: "2. Crawl arrière des bras",
         subtitle: "Dynamique contrôlé · Amplitude maximale",
         objective: "Mobiliser les épaules, ouvrir la cage thoracique, activer le rythme cardiaque.",
@@ -744,6 +977,7 @@
         </svg>`
       },
       {
+        shortLabel: "l'exercice 3",
         title: "3. Fentes latérales & balayage des bras",
         subtitle: "Fitness cardio · Mouvements amples & dynamiques",
         objective: "Activer le cardio, renforcer les jambes et mobiliser tout le corps en amplitude.",
@@ -764,6 +998,7 @@
         </svg>`
       },
       {
+        shortLabel: "l'exercice 4",
         title: "4. Sauter le plus haut possible",
         subtitle: "Fitness intense · Allez à votre rythme",
         objective: "Développer l'explosivité, faire monter le cardio et renforcer tout le corps.",
@@ -774,11 +1009,9 @@
           "Atterrissez en souplesse et enchaînez en gérant votre souffle"
         ],
         svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Flexed -->
           <circle cx="65" cy="48" r="8"/>
           <path d="M65 56 L58 84 L74 98 L62 118"/>
           <path d="M63 64 L44 82"/>
-          <!-- Jump -->
           <circle cx="172" cy="24" r="9"/>
           <path d="M172 33 L172 68"/>
           <path d="M172 42 L150 12 M172 42 L194 12"/>
@@ -789,9 +1022,45 @@
       }
     ];
 
+    function defaultBoard() {
+      return {
+        participants: {},
+        teams: {},
+        logs: []
+      };
+    }
+
+    function loadBoard() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultBoard();
+        const parsed = JSON.parse(raw);
+        return {
+          participants: parsed.participants || {},
+          teams: parsed.teams || {},
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
+      } catch (e) {
+        return defaultBoard();
+      }
+    }
+
+    let board = loadBoard();
+
+    function saveBoard() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
+      } catch (e) {
+        // Storage indisponible
+      }
+    }
+
     const state = {
       mode: "collective",
       name: "",
+      teamSize: "solo",
+      teamName: "",
+      teamMembers: [],
       tour: 1,
       stationIndex: 0,
       score: 0,
@@ -800,6 +1069,150 @@
       paused: false,
       timerId: null
     };
+
+    function formatTimeNow() {
+      const d = new Date();
+      return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function addLog(message) {
+      board.logs.unshift({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        message,
+        time: formatTimeNow()
+      });
+      if (board.logs.length > 80) board.logs.length = 80;
+      saveBoard();
+      renderDashboard();
+    }
+
+    function ensureParticipant(name, mode, teamId) {
+      const key = name.toLowerCase();
+      if (!board.participants[key]) {
+        board.participants[key] = {
+          name,
+          mode: mode || "collective",
+          teamId: teamId || null,
+          points: 0,
+          stations: 0
+        };
+      } else if (teamId) {
+        board.participants[key].teamId = teamId;
+      }
+      return board.participants[key];
+    }
+
+    function getActiveTeamMembers() {
+      if (state.teamSize === "solo") return [state.name];
+      const mates = state.teamMembers.map(m => m.trim()).filter(Boolean);
+      const all = [state.name, ...mates];
+      return [...new Map(all.map(n => [n.toLowerCase(), n])).values()];
+    }
+
+    function awardPointsToCurrentGroup(pts, exerciseLabel) {
+      const members = getActiveTeamMembers();
+      if (state.teamSize !== "solo" && members.length > 1) {
+        const teamId = (state.teamName || `Équipe ${members.join(" & ")}`).trim();
+        const teamLabel = teamId.toLowerCase();
+        if (!board.teams[teamLabel]) {
+          board.teams[teamLabel] = {
+            name: teamId,
+            size: state.teamSize,
+            members,
+            points: 0
+          };
+        }
+        board.teams[teamLabel].members = members;
+        board.teams[teamLabel].points += pts;
+
+        members.forEach(m => {
+          const p = ensureParticipant(m, state.mode, teamLabel);
+          p.points += pts;
+          if (m.toLowerCase() === state.name.toLowerCase()) {
+            p.stations += 1;
+          }
+        });
+        state.score = board.teams[teamLabel].points;
+        addLog(`${state.name} a terminé ${exerciseLabel} et a gagné ${pts} points (équipe ${teamId} : ${board.teams[teamLabel].points} pts)`);
+      } else {
+        const p = ensureParticipant(state.name, state.mode, null);
+        p.points += pts;
+        p.stations += 1;
+        state.score = p.points;
+        addLog(`${state.name} a terminé ${exerciseLabel} et a gagné ${pts} points`);
+      }
+      saveBoard();
+      updateScoreHeader();
+    }
+
+    function renderDashboard() {
+      const listEl = document.getElementById("participants-list");
+      const logEl = document.getElementById("activity-log");
+      const countEl = document.getElementById("dashboard-count");
+
+      const people = Object.values(board.participants);
+      countEl.textContent = `${people.length} participant${people.length > 1 ? "s" : ""}`;
+
+      if (people.length === 0) {
+        listEl.innerHTML = `<div class="participant-row"><span class="participant-sub">Aucun participant enregistré pour l'instant.</span></div>`;
+      } else {
+        const teams = Object.values(board.teams);
+        const teamCards = teams.map(t => `
+          <div class="participant-row" style="border-color:#111; background:#fff;">
+            <div>
+              <div class="participant-name">Équipe ${escapeHtml(t.name)} (${t.size})</div>
+              <div class="participant-sub">Membres : ${t.members.map(escapeHtml).join(", ")}</div>
+            </div>
+            <div class="participant-pts">${t.points} pts</div>
+          </div>
+        `);
+
+        const soloPeople = people
+          .filter(p => !p.teamId || !board.teams[p.teamId])
+          .sort((a, b) => b.points - a.points)
+          .map(p => `
+            <div class="participant-row">
+              <div>
+                <div class="participant-name">${escapeHtml(p.name)}</div>
+                <div class="participant-sub">${p.mode === "collective" ? "Collective" : "Individuelle"} · ${p.stations} station${p.stations > 1 ? "s" : ""}</div>
+              </div>
+              <div class="participant-pts">${p.points} pts</div>
+            </div>
+          `);
+
+        listEl.innerHTML = [...teamCards, ...soloPeople].join("");
+      }
+
+      if (board.logs.length === 0) {
+        logEl.innerHTML = `<li class="log-item">Les accès aux exercices et validations apparaîtront ici en continu.</li>`;
+      } else {
+        logEl.innerHTML = board.logs.map(item => `
+          <li class="log-item">
+            <span>${escapeHtml(item.message)}</span>
+            <span class="log-time">${escapeHtml(item.time)}</span>
+          </li>
+        `).join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function clearSavedBoard() {
+      board = defaultBoard();
+      saveBoard();
+      renderDashboard();
+      showToast("Tableau réinitialisé");
+    }
+
+    function scrollToDashboard() {
+      document.getElementById("dashboard-section").scrollIntoView({ behavior: "smooth" });
+    }
 
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
@@ -814,6 +1227,40 @@
       });
     }
 
+    function selectTeamSize(size) {
+      state.teamSize = size;
+      document.querySelectorAll(".team-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.team === size);
+      });
+
+      const box = document.getElementById("team-members-box");
+      const inputsWrap = document.getElementById("team-mates-inputs");
+
+      if (size === "solo") {
+        box.style.display = "none";
+        inputsWrap.innerHTML = "";
+        return;
+      }
+
+      box.style.display = "block";
+      const mateCount = size === "duo" ? 1 : 2;
+      const existingNames = Object.values(board.participants).map(p => p.name);
+
+      let html = "";
+      for (let i = 0; i < mateCount; i++) {
+        const options = existingNames
+          .map(n => `<option value="${escapeHtml(n)}">`)
+          .join("");
+        html += `
+          <div class="field" style="margin-bottom:0;">
+            <input type="text" class="mate-input" list="known-participants-${i}" placeholder="Prénom du coéquipier ${i + 1}" maxlength="30" />
+            <datalist id="known-participants-${i}">${options}</datalist>
+          </div>
+        `;
+      }
+      inputsWrap.innerHTML = html;
+    }
+
     function goToOverview() {
       const input = document.getElementById("input-name");
       const err = document.getElementById("name-error");
@@ -826,10 +1273,44 @@
       }
       err.textContent = "";
       state.name = cleanName;
+      state.teamName = (document.getElementById("input-team-name")?.value || "").trim();
+      state.teamMembers = Array.from(document.querySelectorAll(".mate-input")).map(i => i.value.trim());
+
+      const members = getActiveTeamMembers();
+      let teamId = null;
+      if (state.teamSize !== "solo" && members.length > 1) {
+        const label = state.teamName || `Équipe ${members.join(" & ")}`;
+        teamId = label.toLowerCase();
+        if (!board.teams[teamId]) {
+          board.teams[teamId] = {
+            name: label,
+            size: state.teamSize,
+            members,
+            points: 0
+          };
+        }
+        state.score = board.teams[teamId].points;
+      } else {
+        const p = ensureParticipant(state.name, state.mode, null);
+        state.score = p.points;
+      }
+
+      members.forEach(m => ensureParticipant(m, state.mode, teamId));
+      saveBoard();
+      renderDashboard();
+      updateScoreHeader();
 
       document.getElementById("overview-mode-label").textContent =
         state.mode === "collective" ? "Séance collective" : "Séance individuelle";
       document.getElementById("overview-greeting").textContent = `Bonjour ${state.name} !`;
+
+      const teamBox = document.getElementById("overview-team-summary");
+      if (state.teamSize !== "solo" && members.length > 1) {
+        teamBox.style.display = "block";
+        teamBox.innerHTML = `<strong>Mode ${state.teamSize.toUpperCase()} :</strong> ${escapeHtml(state.teamName || "Équipe")} · Membres : <strong>${members.map(escapeHtml).join(", ")}</strong> (points partagés)`;
+      } else {
+        teamBox.style.display = "none";
+      }
 
       const list = document.getElementById("overview-stations");
       list.innerHTML = EXERCISES.map(ex => `
@@ -865,9 +1346,22 @@
       state.secondsLeft = duration;
       state.paused = false;
 
+      // Log access to exercise
+      const tourPrefix = state.tour === 2 ? " (Tour 2)" : "";
+      addLog(`${state.name} a accédé à ${ex.shortLabel}${tourPrefix}`);
+
       document.getElementById("ex-tour-badge").textContent = `Tour ${state.tour} · +${pts} pts`;
       document.getElementById("ex-counter").textContent = `Station ${state.stationIndex + 1} / ${EXERCISES.length}`;
       document.getElementById("ex-progress").style.width = `${((state.stationIndex + 1) / EXERCISES.length) * 100}%`;
+
+      const banner = document.getElementById("ex-team-banner");
+      const members = getActiveTeamMembers();
+      if (state.teamSize !== "solo" && members.length > 1) {
+        banner.style.display = "flex";
+        banner.innerHTML = `<span><strong>${state.teamSize.toUpperCase()} :</strong> ${members.map(escapeHtml).join(", ")}</span><span>Points communs</span>`;
+      } else {
+        banner.style.display = "none";
+      }
 
       document.getElementById("ex-title").textContent = ex.title;
       document.getElementById("ex-subtitle").textContent = ex.subtitle;
@@ -947,7 +1441,7 @@
           osc.stop(now + i * 0.2 + 0.95);
         });
       } catch (e) {
-        // Audio indisponible ou bloqué par le navigateur
+        // Audio indisponible
       }
     }
 
@@ -968,10 +1462,11 @@
 
     function completeExercise() {
       clearTimer();
+      const ex = EXERCISES[state.stationIndex];
       const pts = state.tour === 1 ? 15 : 20;
-      state.score += pts;
       state.completedStations += 1;
-      updateScoreHeader();
+
+      awardPointsToCurrentGroup(pts, ex.shortLabel);
       showToast(`+${pts} pts · Bravo ${state.name} !`);
 
       if (state.stationIndex < EXERCISES.length - 1) {
@@ -1006,6 +1501,9 @@
       updateScoreHeader();
       showScreen("screen-welcome");
     }
+
+    // Initial render
+    renderDashboard();
   </script>
 </body>
 </html>
