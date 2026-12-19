@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FitMe' — Séance de fitness</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #666666;
+      --border: #e2e2e2;
+      --soft: #f5f5f5;
+      --accent: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+    }
+
+    .score-pill {
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1.5px solid var(--fg);
+      border-radius: 999px;
+      padding: 4px 12px;
+      white-space: nowrap;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .jp-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Hero Enso */
+    .enso-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: 12px 0 28px;
+    }
+
+    .enso-wrap svg {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 12px;
+    }
+
+    /* Mode Selector */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .mode-btn .icon {
+      font-size: 1.4rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .mode-btn .label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .mode-btn.selected {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    /* Input */
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      outline: none;
+      transition: border-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .field input:focus {
+      border-color: var(--fg);
+    }
+
+    .error-msg {
+      color: #000000;
+      font-size: 0.82rem;
+      margin-top: 6px;
+      min-height: 18px;
+      text-decoration: underline;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1.5px solid var(--fg);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    /* Circuit Overview */
+    .station-list {
+      position: relative;
+      padding-left: 28px;
+      margin: 8px 0 20px;
+    }
+
+    .station-list::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 12px;
+      bottom: 12px;
+      width: 1.5px;
+      background: var(--fg);
+    }
+
+    .station-item {
+      position: relative;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-item:last-child {
+      border-bottom: none;
+    }
+
+    .station-dot {
+      position: absolute;
+      left: -25px;
+      top: 15px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--fg);
+    }
+
+    .station-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .station-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .rules-box {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
+
+    .rules-box strong {
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* Active Exercise */
+    .station-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--fg);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .illustration-card {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      margin: 12px 0 18px;
+      min-height: 155px;
+    }
+
+    .illustration-card svg {
+      width: 100%;
+      max-width: 240px;
+      height: 130px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid var(--fg);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .timer-display {
+      font-size: 2.3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .timer-toggle {
+      background: var(--soft);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .timer-done {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .timer-done .timer-toggle {
+      background: var(--bg);
+      color: var(--fg);
+      border-color: var(--bg);
+    }
+
+    .instructions {
+      list-style: none;
+      margin-bottom: 18px;
+    }
+
+    .instructions li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: #222;
+    }
+
+    .instructions li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .objective-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-left: 2px solid var(--fg);
+      padding-left: 10px;
+      margin-bottom: 16px;
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .stat-card {
+      border: 1.5px solid var(--fg);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .reflection-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--soft);
+      font-size: 0.9rem;
+    }
+
+    .reflection-box ul {
+      list-style: none;
+      margin-top: 8px;
+    }
+
+    .reflection-box li {
+      padding: 4px 0 4px 16px;
+      position: relative;
+    }
+
+    .reflection-box li::before {
+      content: "·";
+      position: absolute;
+      left: 4px;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M84 44 C82 22, 62 10, 42 14 C20 18, 10 38, 14 58 C18 80, 38 90, 58 86 C74 82, 84 68, 86 54" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+        <span>FitMe'</span>
+      </div>
+      <div class="score-pill" id="header-score" style="display:none;">0 pts</div>
+    </header>
+
+    <!-- SCREEN 1: WELCOME -->
+    <section id="screen-welcome" class="screen active">
+      <div class="enso-wrap">
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M85 45 C82 20, 62 9, 40 14 C18 19, 9 40, 14 60 C19 81, 40 91, 61 86 C76 82, 86 68, 87 54" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        <span class="jp-label">Atelier simple · lent · ample</span>
+        <h1>Bienvenue sur FitMe'</h1>
+        <p class="subtitle" style="margin-bottom:0;">Zéro matériel requis. Avancez à votre rythme, sans jugement.</p>
+      </div>
+
+      <span class="jp-label">1. Choisissez votre séance</span>
+      <div class="mode-grid">
+        <button type="button" class="mode-btn selected" data-mode="collective" onclick="selectMode('collective')">
+          <span class="icon">◎</span>
+          <span class="label">Séance collective</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="individuelle" onclick="selectMode('individuelle')">
+          <span class="icon">○</span>
+          <span class="label">Séance individuelle</span>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="input-name">2. Votre prénom</label>
+        <input id="input-name" type="text" placeholder="Ex. Camille" autocomplete="given-name" maxlength="30" />
+        <div class="error-msg" id="name-error"></div>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" onclick="goToOverview()">Continuer</button>
+      </div>
+      <p class="footer-note">Parcours de 20 à 30 minutes · 5 stations</p>
+    </section>
+
+    <!-- SCREEN 2: OVERVIEW -->
+    <section id="screen-overview" class="screen">
+      <span class="jp-label" id="overview-mode-label">Séance collective</span>
+      <h2 id="overview-greeting">Bonjour !</h2>
+      <p class="subtitle">Voici votre parcours sous forme de stations. Dès que vous êtes prêt(e), appuyez sur Commencer.</p>
+
+      <div class="rules-box">
+        <div><strong>1er tour :</strong> 2:00 par station · <strong>+15 pts</strong> / exercice</div>
+        <div><strong>2e tour (optionnel) :</strong> 2:30 par station · <strong>+20 pts</strong> / exercice</div>
+      </div>
+
+      <div class="station-list" id="overview-stations"></div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" onclick="startTour(1)">Commencer</button>
+        <button type="button" class="btn btn-secondary" onclick="showScreen('screen-welcome')">Retour</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE EXERCISE -->
+    <section id="screen-exercise" class="screen">
+      <div class="station-header">
+        <span id="ex-tour-badge">Tour 1 · +15 pts</span>
+        <span id="ex-counter">Station 1 / 5</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="ex-progress"></div>
+      </div>
+
+      <h2 id="ex-title"></h2>
+      <div class="station-meta" id="ex-subtitle"></div>
+
+      <div class="illustration-card" id="ex-svg"></div>
+
+      <div class="timer-box" id="timer-box">
+        <div>
+          <span class="jp-label" style="margin-bottom:2px;" id="timer-status">Chronomètre</span>
+          <div class="timer-display" id="timer-display">02:00</div>
+        </div>
+        <button type="button" class="timer-toggle" id="timer-toggle-btn" onclick="toggleTimer()">Pause</button>
+      </div>
+
+      <ul class="instructions" id="ex-instructions"></ul>
+      <div class="objective-note" id="ex-objective"></div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" id="complete-btn" onclick="completeExercise()">Terminer l'exercice (+15 pts)</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: TRANSITION TO TOUR 2 -->
+    <section id="screen-transition" class="screen">
+      <div class="enso-wrap">
+        <span class="jp-label">Fin du 1er tour</span>
+        <h1>Bravo !</h1>
+        <p class="subtitle" id="transition-text" style="margin-bottom:0;">Prenez une gorgée d'eau et soufflez quelques instants.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="trans-score">75</div>
+          <div class="stat-lbl">Points</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="trans-stations">5</div>
+          <div class="stat-lbl">Stations</div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>Envie de partir sur un 2e tour ?</strong><br />
+        Mêmes exercices, <strong>2:30</strong> par station et <strong>+20 points</strong> par exercice réalisé. À votre rythme !
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" onclick="startTour(2)">Lancer le 2e tour (2:30 · +20 pts)</button>
+        <button type="button" class="btn btn-secondary" onclick="showSummary()">Terminer ma séance</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: FINAL SUMMARY -->
+    <section id="screen-summary" class="screen">
+      <div class="enso-wrap">
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M85 45 C82 20, 62 9, 40 14 C18 19, 9 40, 14 60 C19 81, 40 91, 61 86 C76 82, 86 68, 87 54" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+          <path d="M34 52 L45 63 L67 39" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="jp-label">Séance terminée</span>
+        <h1 id="summary-title">Un grand merci !</h1>
+        <p class="subtitle" style="margin-bottom:0;">Hydratez-vous bien et prenez soin de vous.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="final-score">0</div>
+          <div class="stat-lbl">Points totaux</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="final-stations">0</div>
+          <div class="stat-lbl">Stations faites</div>
+        </div>
+      </div>
+
+      <div class="reflection-box">
+        <strong>Le mot de la fin : votre ressenti</strong>
+        <ul>
+          <li>Votre prénom</li>
+          <li>Comment est votre respiration là maintenant ?</li>
+          <li>Quel a été l'exercice le plus difficile ?</li>
+        </ul>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" onclick="restartApp()">Nouvelle séance</button>
+      </div>
+      <p class="footer-note">Prochaines séances collectives : chaque samedi matin vers 10h30 / 11h</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">+15 pts</div>
+
+  <script>
+    const EXERCISES = [
+      {
+        title: "1. Réveil ample haut du corps & bassin",
+        subtitle: "Échauffement debout · Mouvement ample & lent",
+        objective: "Délier chaque articulation en douceur et ouvrir le buste.",
+        instructions: [
+          "Pieds larges, genoux souples, respiration profonde",
+          "Grands cercles lents avec les bras vers le haut et l'extérieur",
+          "Ouvrir la poitrine, étirer tout le buste, le dos et les côtés",
+          "Laisser le bassin et les hanches accompagner le mouvement"
+        ],
+        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="65" cy="24" r="9"/>
+          <line x1="65" y1="33" x2="65" y2="74"/>
+          <path d="M65 44 L36 22 M65 44 L94 22"/>
+          <path d="M65 74 L48 118 M65 74 L82 118"/>
+          <path d="M28 52 A38 38 0 0 1 36 16" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <path d="M102 52 A38 38 0 0 0 94 16" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <circle cx="178" cy="24" r="9"/>
+          <path d="M178 33 Q170 54 176 74"/>
+          <path d="M174 44 Q194 24 202 18 M174 44 L145 58"/>
+          <path d="M176 74 L158 118 M176 74 L196 118"/>
+          <path d="M142 36 A36 36 0 0 1 196 12" stroke-dasharray="4 4" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        title: "1 bis. Étirement bras derrière la tête",
+        subtitle: "Étirement debout · Ouverture & inclinaison",
+        objective: "Ouvrir la cage thoracique, libérer les épaules et étirer les flancs.",
+        instructions: [
+          "Mains doucement derrière la tête, doigts entrelacés",
+          "Coudes bien ouverts et dégagés vers l'extérieur",
+          "Ouvrez la poitrine et grandissez la colonne vertébrale",
+          "Penchez-vous très légèrement sur un côté, puis sur l'autre",
+          "Respirez calmement : étirement doux, sans forcer"
+        ],
+        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="65" cy="26" r="9"/>
+          <line x1="65" y1="35" x2="65" y2="76"/>
+          <path d="M65 44 L44 36 L57 22 M65 44 L86 36 L73 22"/>
+          <path d="M65 76 L50 118 M65 76 L80 118"/>
+          <circle cx="178" cy="28" r="9"/>
+          <path d="M176 37 Q170 57 175 76"/>
+          <path d="M173 45 L154 34 L170 23 M173 45 L196 42 L185 25"/>
+          <path d="M175 76 L158 118 M175 76 L194 118"/>
+          <path d="M148 56 Q146 42 156 32" stroke-dasharray="4 4" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        title: "2. Crawl arrière des bras",
+        subtitle: "Dynamique contrôlé · Amplitude maximale",
+        objective: "Mobiliser les épaules, ouvrir la cage thoracique, activer le rythme cardiaque.",
+        instructions: [
+          "Ancrage au sol, genoux déverrouillés, buste stable",
+          "Grands mouvements circulaires des bras vers l'arrière",
+          "Alterner bras droit et bras gauche comme un crawl arrière",
+          "Chercher l'amplitude maximale dans les épaules sans forcer"
+        ],
+        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="122" cy="26" r="9"/>
+          <path d="M122 35 L118 72"/>
+          <path d="M118 72 L132 94 L124 118 M118 72 L106 94 L104 118"/>
+          <path d="M120 44 L158 18"/>
+          <path d="M120 44 L86 72"/>
+          <circle cx="120" cy="44" r="34" stroke-dasharray="5 5" stroke-width="1.4"/>
+          <path d="M151 28 L156 36 L147 36" stroke-width="1.8"/>
+          <path d="M89 60 L84 52 L93 52" stroke-width="1.8"/>
+        </svg>`
+      },
+      {
+        title: "3. Fentes latérales & balayage des bras",
+        subtitle: "Fitness cardio · Mouvements amples & dynamiques",
+        objective: "Activer le cardio, renforcer les jambes et mobiliser tout le corps en amplitude.",
+        instructions: [
+          "Écartez largement les pieds, fente latérale d'un côté",
+          "Poussez sur les jambes et basculez le poids de gauche à droite",
+          "Lancez de grands balayages amples et circulaires avec les bras",
+          "Engagez le buste, ouvrez la poitrine à chaque mouvement"
+        ],
+        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="124" cy="28" r="9"/>
+          <path d="M122 37 L116 74"/>
+          <path d="M116 74 L74 118"/>
+          <path d="M116 74 L148 92 L154 118"/>
+          <path d="M120 46 L160 22 M120 46 L82 64"/>
+          <path d="M76 48 A46 46 0 0 1 164 16" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <path d="M78 122 L158 122" stroke="#bbb" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        title: "4. Sauter le plus haut possible",
+        subtitle: "Fitness intense · Allez à votre rythme",
+        objective: "Développer l'explosivité, faire monter le cardio et renforcer tout le corps.",
+        instructions: [
+          "Fléchissez légèrement les genoux pour prendre de l'élan",
+          "Poussez fort sur le sol et sautez le plus haut possible",
+          "Propulsez les deux bras bien haut vers le ciel à chaque saut",
+          "Atterrissez en souplesse et enchaînez en gérant votre souffle"
+        ],
+        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Flexed -->
+          <circle cx="65" cy="48" r="8"/>
+          <path d="M65 56 L58 84 L74 98 L62 118"/>
+          <path d="M63 64 L44 82"/>
+          <!-- Jump -->
+          <circle cx="172" cy="24" r="9"/>
+          <path d="M172 33 L172 68"/>
+          <path d="M172 42 L150 12 M172 42 L194 12"/>
+          <path d="M172 68 L158 100 M172 68 L186 100"/>
+          <line x1="152" y1="114" x2="192" y2="114" stroke-dasharray="3 3" stroke-width="1.5"/>
+          <path d="M116 74 L116 34 M109 42 L116 34 L123 42" stroke-width="1.6"/>
+        </svg>`
+      }
+    ];
+
+    const state = {
+      mode: "collective",
+      name: "",
+      tour: 1,
+      stationIndex: 0,
+      score: 0,
+      completedStations: 0,
+      secondsLeft: 120,
+      paused: false,
+      timerId: null
+    };
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.mode === mode);
+      });
+    }
+
+    function goToOverview() {
+      const input = document.getElementById("input-name");
+      const err = document.getElementById("name-error");
+      const cleanName = input.value.trim();
+
+      if (!cleanName) {
+        err.textContent = "Merci d'indiquer votre prénom pour commencer.";
+        input.focus();
+        return;
+      }
+      err.textContent = "";
+      state.name = cleanName;
+
+      document.getElementById("overview-mode-label").textContent =
+        state.mode === "collective" ? "Séance collective" : "Séance individuelle";
+      document.getElementById("overview-greeting").textContent = `Bonjour ${state.name} !`;
+
+      const list = document.getElementById("overview-stations");
+      list.innerHTML = EXERCISES.map(ex => `
+        <div class="station-item">
+          <div class="station-dot"></div>
+          <div class="station-title">${ex.title}</div>
+          <div class="station-meta">${ex.subtitle}</div>
+        </div>
+      `).join("");
+
+      showScreen("screen-overview");
+    }
+
+    function startTour(tourNumber) {
+      state.tour = tourNumber;
+      state.stationIndex = 0;
+      document.getElementById("header-score").style.display = "block";
+      updateScoreHeader();
+      loadStation();
+      showScreen("screen-exercise");
+    }
+
+    function updateScoreHeader() {
+      document.getElementById("header-score").textContent = `${state.score} pts`;
+    }
+
+    function loadStation() {
+      clearTimer();
+      const ex = EXERCISES[state.stationIndex];
+      const duration = state.tour === 1 ? 120 : 150;
+      const pts = state.tour === 1 ? 15 : 20;
+
+      state.secondsLeft = duration;
+      state.paused = false;
+
+      document.getElementById("ex-tour-badge").textContent = `Tour ${state.tour} · +${pts} pts`;
+      document.getElementById("ex-counter").textContent = `Station ${state.stationIndex + 1} / ${EXERCISES.length}`;
+      document.getElementById("ex-progress").style.width = `${((state.stationIndex + 1) / EXERCISES.length) * 100}%`;
+
+      document.getElementById("ex-title").textContent = ex.title;
+      document.getElementById("ex-subtitle").textContent = ex.subtitle;
+      document.getElementById("ex-svg").innerHTML = ex.svg;
+      document.getElementById("ex-instructions").innerHTML = ex.instructions.map(i => `<li>${i}</li>`).join("");
+      document.getElementById("ex-objective").textContent = `Objectif : ${ex.objective}`;
+      document.getElementById("complete-btn").textContent = `Terminer l'exercice (+${pts} pts)`;
+
+      const timerBox = document.getElementById("timer-box");
+      timerBox.classList.remove("timer-done");
+      document.getElementById("timer-status").textContent = "Chronomètre";
+      document.getElementById("timer-toggle-btn").textContent = "Pause";
+
+      renderTimer();
+      startTimerInterval();
+    }
+
+    function renderTimer() {
+      const m = Math.floor(state.secondsLeft / 60);
+      const s = state.secondsLeft % 60;
+      document.getElementById("timer-display").textContent =
+        `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimerInterval() {
+      state.timerId = setInterval(() => {
+        if (state.paused) return;
+        if (state.secondsLeft > 0) {
+          state.secondsLeft--;
+          renderTimer();
+          if (state.secondsLeft === 0) {
+            onTimerFinish();
+          }
+        }
+      }, 1000);
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function toggleTimer() {
+      if (state.secondsLeft === 0) {
+        state.secondsLeft = state.tour === 1 ? 120 : 150;
+        state.paused = false;
+        document.getElementById("timer-box").classList.remove("timer-done");
+        document.getElementById("timer-status").textContent = "Chronomètre";
+        document.getElementById("timer-toggle-btn").textContent = "Pause";
+        renderTimer();
+        clearTimer();
+        startTimerInterval();
+        return;
+      }
+      state.paused = !state.paused;
+      document.getElementById("timer-toggle-btn").textContent = state.paused ? "Reprendre" : "Pause";
+      document.getElementById("timer-status").textContent = state.paused ? "En pause" : "Chronomètre";
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.2);
+          gain.gain.setValueAtTime(0.001, now + i * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.2 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.2 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.2);
+          osc.stop(now + i * 0.2 + 0.95);
+        });
+      } catch (e) {
+        // Audio indisponible ou bloqué par le navigateur
+      }
+    }
+
+    function onTimerFinish() {
+      clearTimer();
+      playChime();
+      document.getElementById("timer-box").classList.add("timer-done");
+      document.getElementById("timer-status").textContent = "Temps écoulé";
+      document.getElementById("timer-toggle-btn").textContent = "Relancer";
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    function completeExercise() {
+      clearTimer();
+      const pts = state.tour === 1 ? 15 : 20;
+      state.score += pts;
+      state.completedStations += 1;
+      updateScoreHeader();
+      showToast(`+${pts} pts · Bravo ${state.name} !`);
+
+      if (state.stationIndex < EXERCISES.length - 1) {
+        state.stationIndex += 1;
+        loadStation();
+      } else if (state.tour === 1) {
+        document.getElementById("trans-score").textContent = state.score;
+        document.getElementById("trans-stations").textContent = state.completedStations;
+        document.getElementById("transition-text").textContent =
+          `Super travail ${state.name} ! Prenez une gorgée d'eau et soufflez quelques instants.`;
+        showScreen("screen-transition");
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      clearTimer();
+      document.getElementById("summary-title").textContent = `Bravo ${state.name} !`;
+      document.getElementById("final-score").textContent = state.score;
+      document.getElementById("final-stations").textContent = state.completedStations;
+      showScreen("screen-summary");
+    }
+
+    function restartApp() {
+      clearTimer();
+      state.score = 0;
+      state.completedStations = 0;
+      state.tour = 1;
+      state.stationIndex = 0;
+      document.getElementById("header-score").style.display = "none";
+      updateScoreHeader();
+      showScreen("screen-welcome");
+    }
+  </script>
+</body>
+</html>
