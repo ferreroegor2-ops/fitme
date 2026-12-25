@@ -1,1157 +1,1435 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Fit'Me — Atelier Caméra & Mouvements</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Projet OMIRIS — Cartographie Philosophique Infinie</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Noto Serif JP & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#F8F8F5',
+            surface: '#FFFFFF',
+            ink: '#111111',
+            muted: '#6B6B65',
+            line: '#DFDFD9'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif JP"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
     :root {
-      --bg: #ffffff;
-      --fg: #111111;
-      --muted: #666666;
-      --border: #e2e2e2;
-      --soft: #f5f5f5;
-      --ink: #000000;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
+      --washi: #F8F8F5;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --muted: #6B6B65;
+      --line: #DFDFD9;
     }
 
     html, body {
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans", "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-    }
-
-    .app {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 20px 18px 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* Header */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--fg);
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.2rem;
-      letter-spacing: 0.05em;
-    }
-
-    .topbar-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      font-size: 0.8rem;
-      font-weight: 600;
-      border: 1.5px solid var(--fg);
-      border-radius: 999px;
-      padding: 4px 12px;
-      background: var(--bg);
-      color: var(--fg);
-      white-space: nowrap;
-    }
-
-    .pill-soft {
-      background: var(--soft);
-      border-color: var(--border);
-      color: var(--muted);
-    }
-
-    /* Screens */
-    .screen {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .jp-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--muted);
-      display: block;
-    }
-
-    h1 {
-      font-size: 1.85rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    h3 {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    /* Welcome */
-    .hero {
-      border: 1.5px solid var(--fg);
-      border-radius: 20px;
-      padding: 28px 20px;
-      text-align: center;
-      background: var(--bg);
-    }
-
-    .hero svg {
-      width: 82px;
-      height: 82px;
-      margin: 0 auto 12px;
-      display: block;
-    }
-
-    .card {
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      background: var(--bg);
-    }
-
-    .card-soft {
-      background: var(--soft);
-      border-color: var(--border);
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .field input {
+      margin: 0;
+      padding: 0;
       width: 100%;
-      padding: 14px 16px;
-      font-size: 1rem;
-      border: 1.5px solid var(--fg);
-      border-radius: 12px;
-      background: var(--bg);
-      color: var(--fg);
-      outline: none;
-      font-family: inherit;
-    }
-
-    .error-msg {
-      color: var(--fg);
-      font-size: 0.84rem;
-      text-decoration: underline;
-      margin-top: 6px;
-      min-height: 20px;
-    }
-
-    /* Buttons */
-    .btn {
-      width: 100%;
-      padding: 14px 16px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      border-radius: 12px;
-      border: 1.5px solid var(--fg);
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.08s ease, background 0.15s ease, color 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.985);
-    }
-
-    .btn-primary {
-      background: var(--fg);
-      color: var(--bg);
-    }
-
-    .btn-secondary {
-      background: var(--bg);
-      color: var(--fg);
-    }
-
-    .btn-ghost {
-      background: var(--soft);
-      color: var(--fg);
-      border-color: var(--border);
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-    }
-
-    /* Exercise menu */
-    .exercise-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 14px;
-    }
-
-    .ex-card {
-      border: 1.5px solid var(--fg);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg);
-    }
-
-    .ex-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .pts-badge {
-      border: 1.5px solid var(--fg);
-      background: var(--fg);
-      color: var(--bg);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .diagram-box {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      background: var(--soft);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 128px;
-    }
-
-    .diagram-box svg {
-      width: 100%;
-      max-width: 250px;
-      height: 118px;
-    }
-
-    .ex-meta {
-      font-size: 0.86rem;
-      color: var(--fg);
-    }
-
-    .ex-meta p {
-      margin-bottom: 5px;
-    }
-
-    .ex-steps {
-      list-style: none;
-      font-size: 0.84rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-    }
-
-    .ex-steps li {
-      margin-bottom: 4px;
-    }
-
-    /* Camera & Session */
-    .camera-stage {
-      position: relative;
-      border: 2px solid var(--fg);
-      border-radius: 18px;
+      height: 100%;
+      background-color: var(--washi);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
       overflow: hidden;
-      background: #000000;
-      aspect-ratio: 16 / 10;
-      min-height: 250px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    video#cam-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
+    /* Animations subtiles pour l'hologramme minimaliste d'ALICE */
+    @keyframes aliceSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes aliceSpinRev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes alicePulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 0.45; }
+    }
+    .alice-ring-1 { transform-origin: 50% 50%; animation: aliceSpin 20s linear infinite; }
+    .alice-ring-2 { transform-origin: 50% 50%; animation: aliceSpinRev 13s linear infinite; }
+    .alice-core { transform-origin: 50% 50%; animation: alicePulse 3.6s ease-in-out infinite; }
+
+    /* Transition du panneau latéral sur mobile */
+    .alice-drawer {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Scrollbar fine encre */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--line); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+
+    canvas {
+      touch-action: none;
       display: block;
-    }
-
-    video#cam-video.no-mirror {
-      transform: none;
-    }
-
-    canvas#pose-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .cam-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      color: #ffffff;
-      background: #111111;
-      gap: 8px;
-    }
-
-    .cam-placeholder.hidden {
-      display: none;
-    }
-
-    .hud-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .hud-box {
-      border: 1.5px solid var(--fg);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      background: var(--bg);
-    }
-
-    .hud-val {
-      font-size: 1.45rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
-    }
-
-    .hud-lbl {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .status-strip {
-      border: 1.5px solid var(--fg);
-      border-radius: 12px;
-      padding: 10px 14px;
-      background: var(--soft);
-      font-size: 0.86rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .feedback-banner {
-      border: 2px solid var(--fg);
-      border-radius: 14px;
-      padding: 14px 16px;
-      background: var(--soft);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .feedback-banner.valid {
-      background: var(--fg);
-      color: var(--bg);
-    }
-
-    .feedback-banner.valid .muted-invert {
-      color: #d8d8d8;
-    }
-
-    .meet-note {
-      border-left: 3px solid var(--fg);
-      padding: 10px 14px;
-      background: var(--soft);
-      border-radius: 0 12px 12px 0;
-      font-size: 0.86rem;
-      color: var(--fg);
-    }
-
-    .history-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 180px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      background: var(--soft);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    @keyframes raiseArms {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    @keyframes legExtend {
-      0%, 100% { stroke-dashoffset: 0; }
-      50% { stroke-dashoffset: -12; }
-    }
-    .anim-pulse {
-      animation: raiseArms 2.2s ease-in-out infinite;
-    }
-    .anim-dash {
-      stroke-dasharray: 5 5;
-      animation: legExtend 1.6s linear infinite;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--fg);
-      color: var(--bg);
-      padding: 11px 20px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 200;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 560px) {
-      .hud-grid {
-        grid-template-columns: 1fr;
-      }
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <svg width="26" height="26" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          <path d="M85 45 C82 20, 62 9, 40 14 C18 19, 9 40, 14 60 C19 81, 40 91, 61 86 C76 82, 86 68, 87 54" stroke="#111" stroke-width="8" stroke-linecap="round"/>
-          <circle cx="50" cy="50" r="9" fill="#111"/>
-        </svg>
-        <span>Fit'Me</span>
+<body class="bg-washi text-ink selection:bg-ink selection:text-washi">
+
+  <!-- ========================================================= -->
+  <!-- ÉCRAN 1 : CONNEXION MINIMALISTE (2 JOUEURS)               -->
+  <!-- ========================================================= -->
+  <div id="view-login" class="fixed inset-0 z-50 bg-washi flex items-center justify-center p-5">
+    <div class="w-full max-w-md bg-surface border border-ink p-8 sm:p-11 relative">
+      <!-- Accent calligraphique vertical discret -->
+      <div class="hidden sm:block absolute -right-8 top-8 font-serif text-[11px] tracking-[0.35em] text-muted select-none" style="writing-mode: vertical-rl;">
+        自己・他者・世界
       </div>
-      <div class="topbar-meta">
-        <span class="pill pill-soft" id="top-user">Invité</span>
-        <span class="pill" id="top-points">0 pts</span>
+
+      <div class="flex flex-col items-center text-center mb-9">
+        <div class="w-14 h-14 mb-5">
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" stroke="#111111">
+            <circle class="alice-ring-1" cx="40" cy="40" r="34" stroke-width="1" stroke-dasharray="10 6 2 6" opacity="0.5"/>
+            <circle class="alice-ring-2" cx="40" cy="40" r="22" stroke-width="1.2" stroke-dasharray="16 8"/>
+            <g class="alice-core">
+              <circle cx="40" cy="40" r="4" fill="#111111" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-medium tracking-wider mb-3">Projet OMIRIS</h1>
+        <p class="text-xs sm:text-sm text-muted font-light leading-relaxed max-w-xs">
+          Cartographie philosophique infinie à deux voix entre le <strong>Moi</strong>, l’<strong>Autre</strong> et le <strong>Monde</strong>.
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label for="input-p1" class="block text-[10px] tracking-[0.22em] uppercase text-muted mb-2">Prénom — Joueur 1</label>
+          <input id="input-p1" type="text" required maxlength="18" placeholder="Ex : Alexandre"
+            class="w-full bg-washi border border-line focus:border-ink px-4 py-3 text-sm outline-none transition-colors rounded-none">
+        </div>
+        <div>
+          <label for="input-p2" class="block text-[10px] tracking-[0.22em] uppercase text-muted mb-2">Prénom — Joueur 2</label>
+          <input id="input-p2" type="text" required maxlength="18" placeholder="Ex : Camille"
+            class="w-full bg-washi border border-line focus:border-ink px-4 py-3 text-sm outline-none transition-colors rounded-none">
+        </div>
+        <button type="submit"
+          class="w-full bg-ink text-washi py-4 text-[11px] tracking-[0.24em] uppercase hover:opacity-85 active:scale-[0.99] transition-all mt-2">
+          Entrer dans la cartographie
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ÉCRAN 2 : CARTOGRAPHIE INFINIE & GUIDE IA ALICE           -->
+  <!-- ========================================================= -->
+  <div id="view-app" class="hidden fixed inset-0 flex flex-col bg-washi">
+
+    <!-- EN-TÊTE SUPÉRIEUR ÉPURÉ -->
+    <header class="h-14 shrink-0 bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 flex items-center justify-between gap-3 z-30">
+      <!-- Identité & Compteur -->
+      <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+        <span class="font-serif text-base sm:text-lg font-medium tracking-wider shrink-0">OMIRIS</span>
+        <div class="hidden sm:flex items-center gap-1 border-l border-line pl-4">
+          <button data-zone="AUTRE" class="zone-btn px-2.5 py-1 text-[10px] tracking-[0.2em] uppercase text-muted hover:text-ink transition-colors">Autre</button>
+          <button data-zone="MOI" class="zone-btn px-2.5 py-1 text-[10px] tracking-[0.2em] uppercase text-ink border-b border-ink font-medium transition-colors">Moi</button>
+          <button data-zone="MONDE" class="zone-btn px-2.5 py-1 text-[10px] tracking-[0.2em] uppercase text-muted hover:text-ink transition-colors">Monde</button>
+          <button data-zone="CITE" class="zone-btn px-2.5 py-1 text-[10px] tracking-[0.2em] uppercase text-muted hover:text-ink transition-colors">Cité</button>
+        </div>
+      </div>
+
+      <!-- Actions droites -->
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <div class="text-[10px] tracking-[0.18em] uppercase text-muted flex items-center gap-1.5">
+          <span>Liens :</span>
+          <span id="link-counter" class="font-serif text-sm text-ink font-medium">0</span>
+        </div>
+
+        <button id="btn-toggle-alice" class="lg:hidden border border-ink px-2.5 py-1.5 text-[10px] tracking-[0.18em] uppercase hover:bg-ink hover:text-washi transition-colors">
+          ALICE
+        </button>
+
+        <button id="btn-quit" class="border border-ink px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase hover:bg-ink hover:text-washi transition-colors">
+          Quitter session
+        </button>
       </div>
     </header>
 
-    <!-- SCREEN 1: WELCOME -->
-    <section id="screen-welcome" class="screen active">
-      <div class="hero">
-        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          <path d="M86 46 C83 20, 62 8, 39 13 C17 18, 8 40, 13 61 C18 82, 40 92, 62 87 C77 83, 87 69, 88 54" stroke="#111" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M35 55 L50 35 L65 55" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="jp-label">静かな動き · Caméra & Rythme</span>
-        <h1>Fit'Me</h1>
-        <p class="subtitle">Interface épurée, noir & blanc. Compatible Google Meet, mobile, tablette et ordinateur.</p>
-      </div>
+    <!-- ESPACE CENTRAL : CANVAS INFINI + PANNEAU ALICE -->
+    <div class="flex-1 flex relative overflow-hidden">
 
-      <div class="card">
-        <div class="field">
-          <label for="input-firstname">Votre prénom</label>
-          <input id="input-firstname" type="text" placeholder="Ex. Camille" autocomplete="given-name" maxlength="32" />
-          <div class="error-msg" id="name-error"></div>
+      <!-- TOILE INFINIE INTERACTIVE -->
+      <main id="canvas-container" class="flex-1 relative h-full overflow-hidden bg-washi">
+        <canvas id="omiris-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- Filtres de zone rapides sur mobile -->
+        <div class="sm:hidden absolute top-3 left-3 flex bg-surface/95 border border-line z-10">
+          <button data-zone="AUTRE" class="zone-btn px-2.5 py-1.5 text-[10px] tracking-[0.14em] uppercase text-muted">Autre</button>
+          <button data-zone="MOI" class="zone-btn px-2.5 py-1.5 text-[10px] tracking-[0.14em] uppercase text-ink border-x border-line font-medium">Moi</button>
+          <button data-zone="MONDE" class="zone-btn px-2.5 py-1.5 text-[10px] tracking-[0.14em] uppercase text-muted">Monde</button>
+          <button data-zone="CITE" class="zone-btn px-2.5 py-1.5 text-[10px] tracking-[0.14em] uppercase text-muted border-l border-line">Cité</button>
         </div>
-        <button type="button" class="btn btn-primary" onclick="enterMenu()">Accéder aux exercices</button>
-      </div>
 
-      <div class="meet-note">
-        <strong>Détection Google Meet :</strong> Dès que vous ouvrez un exercice, Fit'Me teste automatiquement si votre caméra est déjà active ou occupée par Google Meet. Sur ordinateur, un bouton permet aussi de capturer directement l'onglet Google Meet si le capteur est verrouillé.
-      </div>
-    </section>
+        <!-- Indicateur flottant de tissage en cours -->
+        <div id="weaving-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-ink text-washi px-4 py-2 text-[10px] sm:text-[11px] tracking-[0.18em] uppercase z-20 whitespace-nowrap shadow-sm">
+          Tissage actif : cliquez sur une cible
+        </div>
 
-    <!-- SCREEN 2: EXERCISE LIST -->
-    <section id="screen-menu" class="screen">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <!-- Contrôles de Zoom (+ / - / Recentrer) -->
+        <div class="absolute bottom-20 sm:bottom-6 right-4 flex flex-col bg-surface border border-line z-10">
+          <button id="btn-zoom-in" title="Zoomer" class="w-9 h-9 flex items-center justify-center text-base hover:bg-washi transition-colors border-b border-line">+</button>
+          <button id="btn-zoom-out" title="Dézoomer" class="w-9 h-9 flex items-center justify-center text-base hover:bg-washi transition-colors border-b border-line">−</button>
+          <button id="btn-zoom-reset" title="Recentrer" class="w-9 h-9 flex items-center justify-center text-xs hover:bg-washi transition-colors">⌖</button>
+        </div>
+
+        <!-- Barre de contrôle flottante en bas (Joueur actif + Mode) -->
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-2rem)] max-w-2xl bg-surface/95 backdrop-blur-sm border border-ink px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <!-- Sélecteur du MOI actif -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="hidden sm:inline text-[9px] tracking-[0.2em] uppercase text-muted mr-1">Actif :</span>
+            <button id="btn-player-1" class="px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-ink text-washi border border-ink transition-colors truncate max-w-[140px]">
+              MOI — J1
+            </button>
+            <button id="btn-player-2" class="px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-transparent text-ink border border-line hover:border-ink transition-colors truncate max-w-[140px]">
+              MOI — J2
+            </button>
+          </div>
+
+          <!-- Sélecteur de mode -->
+          <div class="flex items-center gap-1.5">
+            <button id="btn-mode-explore" class="px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-ink text-washi border border-ink transition-colors">
+              Explorer
+            </button>
+            <button id="btn-mode-link" class="px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-transparent text-ink border border-line hover:border-ink transition-colors">
+              Tisser un lien
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- PANNEAU LATÉRAL : GUIDE IA ALICE -->
+      <aside id="alice-panel"
+        class="alice-drawer fixed lg:static top-14 lg:top-0 right-0 bottom-0 w-[86vw] max-w-[360px] lg:w-[340px] xl:w-[370px] bg-surface border-l border-line flex flex-col z-40 translate-x-full lg:translate-x-0">
+
+        <!-- En-tête ALICE avec hologramme monochrome -->
+        <div class="p-5 border-b border-line flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 shrink-0">
+              <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" stroke="#111111">
+                <circle class="alice-ring-1" cx="40" cy="40" r="34" stroke-width="1.1" stroke-dasharray="10 6 2 6" opacity="0.5"/>
+                <circle class="alice-ring-2" cx="40" cy="40" r="22" stroke-width="1.3" stroke-dasharray="14 8"/>
+                <g class="alice-core">
+                  <polygon points="40,28 52,40 40,52 28,40" stroke-width="1.2"/>
+                  <circle cx="40" cy="40" r="3" fill="#111111" stroke="none"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <p class="text-[10px] tracking-[0.26em] uppercase text-muted">Guide IA</p>
+              <h2 class="font-serif text-lg font-medium tracking-wider">ALICE</h2>
+            </div>
+          </div>
+          <button id="btn-close-alice" class="lg:hidden text-xs tracking-widest uppercase text-muted hover:text-ink px-2 py-1 border border-line">
+            Fermer
+          </button>
+        </div>
+
+        <!-- Contenu scrollable d'ALICE -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-6">
+          <!-- Fiche concept / lien sélectionné -->
+          <div id="alice-card">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="alice-tag" class="text-[10px] tracking-[0.22em] uppercase border border-ink px-2 py-0.5">
+                Accueil
+              </span>
+              <span id="alice-zone" class="text-[10px] tracking-[0.2em] uppercase text-muted">
+                MOI • AUTRE • MONDE
+              </span>
+            </div>
+
+            <h3 id="alice-title" class="font-serif text-xl leading-snug mb-3">
+              La carte infinie est ouverte.
+            </h3>
+
+            <p id="alice-body" class="font-serif text-sm text-ink/90 leading-relaxed mb-4">
+              Faites glisser la toile librement pour explorer les 15 concepts philosophiques. Pour relier deux idées, passez en mode « Tisser un lien » ou cliquez directement sur votre nœud MOI puis sur une cible.
+            </p>
+
+            <div id="alice-sub-box" class="border-l-2 border-ink pl-3.5 py-1 hidden">
+              <p id="alice-sub-label" class="text-[9px] tracking-[0.22em] uppercase text-muted mb-1"></p>
+              <p id="alice-sub-text" class="text-xs text-muted leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Derniers liens tissés par les joueurs -->
+          <div class="pt-5 border-t border-line">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-[10px] tracking-[0.22em] uppercase text-muted">Liens tissés récents</h4>
+              <span id="alice-links-badge" class="text-[10px] font-serif text-ink">0</span>
+            </div>
+            <div id="alice-links-list" class="space-y-2">
+              <p class="text-xs text-muted italic">Aucun lien créé pour l’instant. Reliez vos MOI à l’Autre ou au Monde.</p>
+            </div>
+          </div>
+
+          <!-- Journal des débats de la Cité -->
+          <div class="pt-5 border-t border-line">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-[10px] tracking-[0.22em] uppercase text-muted">Débats — La Cité</h4>
+              <span id="alice-debates-badge" class="text-[10px] font-serif text-ink">0</span>
+            </div>
+            <div id="alice-debates-list" class="space-y-2">
+              <p class="text-xs text-muted italic">Visitez La Cité de la Philosophie pour dialoguer avec les 5 archétypes.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pied du panneau -->
+  <!-- MODALE : LA CITÉ DE LA PHILOSOPHIE (DIALOGUE ARCHÉTYPES) -->
+  <div id="cite-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-surface border border-ink w-full max-w-3xl max-h-[92vh] flex flex-col">
+      <!-- En-tête modale -->
+      <div class="px-5 sm:px-7 py-4 border-b border-line flex items-center justify-between gap-4 shrink-0">
         <div>
-          <span class="jp-label">Liste des exercices</span>
-          <h2 id="menu-greeting">Bonjour !</h2>
-          <p class="subtitle">Choisissez un exercice pour lancer la détection caméra.</p>
+          <p class="text-[9px] tracking-[0.26em] uppercase text-muted">La Cité de la Philosophie • Agora</p>
+          <h3 id="cite-modal-title" class="font-serif text-xl sm:text-2xl font-medium tracking-wide">Dialogue avec Lyra</h3>
         </div>
-        <button type="button" class="btn btn-ghost" style="width:auto; padding:10px 16px;" onclick="quitSession()">Quitter la session</button>
+        <button id="btn-close-cite" class="border border-line hover:border-ink px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase transition-colors">
+          Fermer
+        </button>
       </div>
 
-      <div class="exercise-grid" id="exercise-grid"></div>
-
-      <div class="card card-soft">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3>Historique local (sans Firebase)</h3>
-          <span class="pill pill-soft" id="completed-count">0 validé</span>
-        </div>
-        <ul class="history-list" id="history-list"></ul>
-      </div>
-    </section>
-
-    <!-- SCREEN 3: CAMERA & EXERCISE -->
-    <section id="screen-session" class="screen">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <!-- Corps scrollable -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+        <!-- Sélecteur d'archétype -->
         <div>
-          <span class="jp-label" id="session-meta-label">Exercice 1 · 01:00 · +30 pts</span>
-          <h2 id="session-title">Titre</h2>
+          <p class="text-[9px] tracking-[0.22em] uppercase text-muted mb-2">Choisir un personnage</p>
+          <div id="cite-archetype-tabs" class="flex flex-wrap gap-1.5"></div>
         </div>
-        <div class="btn-row" style="width:auto;">
-          <button type="button" class="btn btn-secondary" style="padding:10px 14px;" onclick="backToMenu()">Liste des exercices</button>
-          <button type="button" class="btn btn-ghost" style="padding:10px 14px;" onclick="quitSession()">Quitter la session</button>
-        </div>
-      </div>
 
-      <div class="status-strip">
-        <span id="meet-detect-text">Vérification de la caméra en cours…</span>
-        <span class="pill pill-soft" id="meet-detect-badge">Analyse…</span>
-      </div>
-
-      <div class="camera-stage">
-        <video id="cam-video" playsinline muted autoplay></video>
-        <canvas id="pose-canvas"></canvas>
-        <div class="cam-placeholder" id="cam-placeholder">
-          <span class="jp-label" style="color:#cccccc;">Caméra en attente</span>
-          <strong id="placeholder-title">Détection de la caméra Google Meet…</strong>
-          <span id="placeholder-sub" style="font-size:0.84rem; color:#bbbbbb;">Si la caméra est libre ou partageable, elle s'affichera automatiquement.</span>
-        </div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary" id="btn-toggle-cam" onclick="toggleCamera()">Allumer la caméra</button>
-        <button type="button" class="btn btn-secondary" id="btn-capture-meet" onclick="captureMeetTab()">Capturer l'onglet Google Meet</button>
-        <button type="button" class="btn btn-primary" id="btn-start-ex" onclick="startExercise()">Démarrer l'exercice</button>
-      </div>
-
-      <div class="hud-grid">
-        <div class="hud-box">
-          <div class="hud-val" id="timer-display">01:00</div>
-          <div class="hud-lbl">Chronomètre</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-val" id="motion-status">En attente</div>
-          <div class="hud-lbl">Analyse du corps</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-val" id="reward-display">+30 pts</div>
-          <div class="hud-lbl">Récompense</div>
-        </div>
-      </div>
-
-      <div class="feedback-banner" id="feedback-banner">
+        <!-- Sélecteur de thématique -->
         <div>
-          <span class="jp-label muted-invert" id="feedback-tag">Indication & correction</span>
-          <strong id="feedback-text">Vérification caméra en cours…</strong>
+          <p class="text-[9px] tracking-[0.22em] uppercase text-muted mb-2">Thématique du débat</p>
+          <div id="cite-theme-tabs" class="flex flex-wrap gap-1.5"></div>
         </div>
-        <button type="button" class="btn btn-secondary" style="width:auto; padding:9px 14px;" onclick="finishExercise(true)">Valider maintenant</button>
-      </div>
 
-      <div class="card card-soft">
-        <div class="diagram-box" id="session-diagram"></div>
-        <div class="ex-meta" id="session-details" style="margin-top:10px;"></div>
+        <!-- Question / Intervention de l'archétype -->
+        <div class="bg-washi border-l-2 border-ink p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="cite-speaker-name" class="text-[10px] tracking-[0.22em] uppercase font-medium text-ink">Lyra — L'Anima / La Sage</span>
+            <span id="cite-theme-label" class="text-[9px] tracking-[0.18em] uppercase text-muted">Amour & Liberté</span>
+          </div>
+          <p id="cite-question-text" class="font-serif text-sm sm:text-base leading-relaxed text-ink"></p>
+        </div>
+
+        <!-- Réponses des 2 joueurs côte à côte -->
+        <form id="cite-response-form" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="cite-resp-p1" id="cite-label-p1" class="block text-[10px] tracking-[0.2em] uppercase text-muted mb-2">Réponse — Joueur 1</label>
+              <textarea id="cite-resp-p1" rows="3" required placeholder="Écrivez votre pensée philosophique..."
+                class="w-full bg-washi border border-line focus:border-ink p-3 text-sm outline-none transition-colors resize-none rounded-none"></textarea>
+            </div>
+            <div>
+              <label for="cite-resp-p2" id="cite-label-p2" class="block text-[10px] tracking-[0.2em] uppercase text-muted mb-2">Réponse — Joueur 2</label>
+              <textarea id="cite-resp-p2" rows="3" required placeholder="Écrivez votre pensée philosophique..."
+                class="w-full bg-washi border border-line focus:border-ink p-3 text-sm outline-none transition-colors resize-none rounded-none"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p class="text-[11px] text-muted">Vos deux réponses seront archivées et synthétisées par ALICE.</p>
+            <button type="submit" class="bg-ink text-washi px-5 py-2.5 text-[10px] tracking-[0.22em] uppercase hover:opacity-85 transition-opacity">
+              Enregistrer les réponses
+            </button>
+          </div>
+        </form>
+
+        <!-- Synthèse immédiate d'ALICE -->
+        <div id="cite-alice-box" class="hidden border border-ink p-4 bg-surface">
+          <p class="text-[9px] tracking-[0.24em] uppercase text-muted mb-1">Synthèse immédiate d'ALICE</p>
+          <p id="cite-alice-text" class="font-serif text-sm leading-relaxed text-ink"></p>
+        </div>
+
+        <!-- Historique des réponses pour cet archétype / thématique -->
+        <div class="pt-4 border-t border-line">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-[10px] tracking-[0.22em] uppercase text-muted">Journal des réponses enregistrées</h4>
+            <span id="cite-history-count" class="text-[10px] font-serif text-ink">0</span>
+          </div>
+          <div id="cite-history-list" class="space-y-3"></div>
+        </div>
       </div>
-    </section>
+    </div>
   </div>
 
-  <div class="toast" id="toast">Exercice terminé !</div>
+  <!-- MODALE DE CONFIRMATION "QUITTER SESSION" -->
+  <div id="quit-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-surface border border-ink p-7 max-w-sm w-full">
+      <h3 class="font-serif text-xl mb-2">Quitter la session ?</h3>
+      <p class="text-xs text-muted leading-relaxed mb-6">
+        Tous les liens philosophiques tissés et les prénoms enregistrés seront effacés pour démarrer une nouvelle cartographie.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="btn-cancel-quit" class="border border-line px-4 py-2 text-[10px] tracking-[0.18em] uppercase hover:border-ink transition-colors">
+          Annuler
+        </button>
+        <button id="btn-confirm-quit" class="bg-ink text-washi px-4 py-2 text-[10px] tracking-[0.18em] uppercase hover:opacity-85 transition-opacity">
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+  </div>
 
+  <!-- ========================================================= -->
+  <!-- LOGIQUE APPLICATIVE, CANVAS INFINI & IA ALICE             -->
+  <!-- ========================================================= -->
   <script>
-    const STORAGE_KEY = "fitme_v3_state";
+    const STORAGE_KEY = 'projet_omiris_infinite_v1';
 
-    const EXERCISES = [
+    // --- LES 15 CONCEPTS PHILOSOPHIQUES (8 AUTRE + 7 MONDE) ---
+    const CONCEPT_NODES = [
+      // Axe MOI - AUTRE : 5 Archétypes féminins
       {
-        id: 1,
-        title: "Exercice 1 — Étirements simples",
-        durationSec: 60,
-        durationLabel: "1 minute",
-        points: 30,
-        startPos: "Debout, les bras le long du corps.",
-        description: "Lever les bras et les mains le plus haut possible.",
-        steps: [
-          "Étape : Lever les bras et les mains le plus haut possible."
-        ],
-        correctionHint: "Levez davantage les deux bras au-dessus de la tête et gardez le buste droit.",
-        validHint: "Amplitude validée : bras levés et posture alignée.",
-        diagram: `
-          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="62" cy="30" r="8"/>
-            <line x1="62" y1="38" x2="62" y2="76"/>
-            <line x1="62" y1="46" x2="46" y2="82"/>
-            <line x1="62" y1="46" x2="78" y2="82"/>
-            <line x1="62" y1="76" x2="52" y2="110"/>
-            <line x1="62" y1="76" x2="72" y2="110"/>
-            <path d="M110 60 H145 M138 53 L145 60 L138 67" stroke-width="2"/>
-            <g class="anim-pulse">
-              <circle cx="195" cy="38" r="8"/>
-              <line x1="195" y1="46" x2="195" y2="82"/>
-              <line x1="195" y1="52" x2="177" y2="12"/>
-              <line x1="195" y1="52" x2="213" y2="12"/>
-              <line x1="195" y1="82" x2="185" y2="112"/>
-              <line x1="195" y1="82" x2="205" y2="112"/>
-            </g>
-          </svg>`
+        id: 'lyra', zone: 'AUTRE', kind: 'ARCHÉTYPE', label: 'Lyra', subtitle: "L'Anima / La Sage",
+        x: -440, y: -210,
+        desc: "Figure de la sagesse intérieure et du miroir psychique. Dans la relation homme-femme, elle incarne la part de sensibilité et de discernement que l'on projette et découvre chez l'autre.",
+        subLabel: "Clé philosophique", subText: "La connaissance de soi passe par le dialogue avec l'altérité lucide (Carl Jung & Socrate)."
       },
       {
-        id: 2,
-        title: "Exercice 2 — Échauffement musculaire allongé ou assis",
-        durationSec: 150,
-        durationLabel: "2:30 minutes",
-        points: 60,
-        startPos: "Position assise sur une chaise ou allongée sur le dos, genoux à moitié pliés et en l'air.",
-        description: "Mobilisation progressive des jambes.",
-        steps: [
-          "Étape 1 : Déplier les genoux et poser les jambes sur le sol.",
-          "Étape 2 : Replier et faire remonter lentement les genoux pour retourner dans la position de départ.",
-          "Étape 3 : Répéter plusieurs fois en augmentant progressivement le rythme, la vitesse."
-        ],
-        correctionHint: "Dépliez bien les jambes vers le bas puis remontez lentement les genoux.",
-        validHint: "Mouvement fluide détecté : continuez à votre rythme.",
-        diagram: `
-          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="16" y1="104" x2="244" y2="104" stroke-width="1.6"/>
-            <circle cx="52" cy="76" r="8"/>
-            <path d="M60 80 H96 L112 58 L128 74"/>
-            <path d="M112 58 L138 102" class="anim-dash"/>
-            <circle cx="172" cy="76" r="8"/>
-            <path d="M180 80 H218 L236 102"/>
-          </svg>`
+        id: 'maeva', zone: 'AUTRE', kind: 'ARCHÉTYPE', label: 'Maeva', subtitle: "La Mère nourricière",
+        x: -560, y: -40,
+        desc: "Archétype du soin, de l'accueil inconditionnel et de la continuité. Elle rappelle que l'existence humaine repose d'abord sur la dépendance heureuse et la sollicitude.",
+        subLabel: "Clé philosophique", subText: "L'éthique du care : nous ne devenons autonomes que parce que nous avons été portés."
       },
       {
-        id: 3,
-        title: "Exercice 3 — Les squats",
-        durationSec: 150,
-        durationLabel: "2:30 minutes",
-        points: 100,
-        startPos: "Debout les bras le long du corps ou assis sur une chaise, les bras le long du corps.",
-        description: "Flexion et extension contrôlées avec le dos droit.",
-        steps: [
-          "Étape 1 : Se baisser lentement en gardant le dos bien droit et plier les genoux.",
-          "Étape 2 : Remonter lentement en gardant le dos bien droit et déplier les genoux.",
-          "Étape 3 : Accélérer progressivement à votre rythme pour gagner en dynamisme."
-        ],
-        correctionHint: "Gardez le dos bien droit et descendez les hanches sans arrondir les épaules.",
-        validHint: "Squat aligné : bonne tenue du dos et des genoux.",
-        diagram: `
-          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="16" y1="108" x2="244" y2="108" stroke-width="1.6"/>
-            <circle cx="66" cy="24" r="8"/>
-            <line x1="66" y1="32" x2="66" y2="72"/>
-            <line x1="66" y1="42" x2="54" y2="74"/>
-            <line x1="66" y1="72" x2="58" y2="108"/>
-            <line x1="66" y1="72" x2="74" y2="108"/>
-            <path d="M112 60 H144 M137 53 L144 60 L137 67" stroke-width="2"/>
-            <circle cx="192" cy="50" r="8"/>
-            <path d="M192 58 L184 82 L202 88 L196 108"/>
-            <line x1="190" y1="66" x2="212" y2="76"/>
-          </svg>`
+        id: 'selene', zone: 'AUTRE', kind: 'ARCHÉTYPE', label: 'Sélène', subtitle: "L'Ombre / La Mystérieuse",
+        x: -480, y: 165,
+        desc: "Ce qui échappe à toute saisie définitive chez l'autre. Sélène incarne la part nocturne du désir et le refus de réduire un être aimé à ce que l'on croit posséder.",
+        subLabel: "Clé philosophique", subText: "Respecter le mystère de l'autre est la condition même de l'amour libre (Emmanuel Levinas)."
       },
       {
-        id: 4,
-        title: "Exercice 4 — Le vélo allongé ou assis",
-        durationSec: 150,
-        durationLabel: "2:30 minutes",
-        points: 250,
-        startPos: "Assise / assis sur une chaise ou allongé sur le dos, genoux pliés et remontés.",
-        description: "Pédalage alterné en augmentant progressivement le rythme.",
-        steps: [
-          "Étape 1 : Commencer à pédaler en alternant les jambes (gauche et droite) en augmentant progressivement le rythme.",
-          "Étape 2 : Faire le plus possible."
-        ],
-        correctionHint: "Alternez bien jambe gauche et jambe droite dans un cercle régulier.",
-        validHint: "Rythme vélo détecté : excellente régularité.",
-        diagram: `
-          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="56" cy="48" r="8"/>
-            <path d="M64 52 L106 64"/>
-            <path d="M106 64 L148 44 L178 62"/>
-            <path d="M106 64 L142 88 L168 70"/>
-            <circle cx="164" cy="68" r="24" class="anim-dash" stroke-width="1.6"/>
-          </svg>`
+        id: 'aria', zone: 'AUTRE', kind: 'ARCHÉTYPE', label: 'Aria', subtitle: "La Muse / L'Inspiratrice",
+        x: -310, y: -265,
+        desc: "Présence qui met en mouvement la pensée, la création et le dépassement de soi. Elle transforme la rencontre en force poétique et en élan vers l'inconnu.",
+        subLabel: "Clé philosophique", subText: "L'Éros platonicien n'est pas qu'un manque : c'est le désir d'engendrer du beau ensemble."
+      },
+      {
+        id: 'clara', zone: 'AUTRE', kind: 'ARCHÉTYPE', label: 'Clara', subtitle: "La Guerrière / L'Égale",
+        x: -320, y: 230,
+        desc: "Figure de la souveraineté, de la confrontation loyale et de l'égalité. Elle invite à construire un lien où aucune conscience ne s'efface devant l'autre.",
+        subLabel: "Clé philosophique", subText: "La reconnaissance mutuelle naît entre deux libertés égales qui se choisissent sans soumission."
+      },
+
+      // Axe MOI - AUTRE : 3 Points dédiés au CORPS
+      {
+        id: 'toucher', zone: 'AUTRE', kind: 'CORPS', label: 'Le Toucher & la Peau', subtitle: "Frontière sensible",
+        x: -245, y: -90,
+        desc: "Premier langage avant les mots. La peau sépare le Moi de l'Autre tout en rendant leur rencontre possible : toucher, c'est toujours accepter d'être touché en retour.",
+        subLabel: "Relation des corps", subText: "Merleau-Ponty nomme « réversibilité » ce miracle où la main qui touche sent qu'elle est sentie."
+      },
+      {
+        id: 'desir', zone: 'AUTRE', kind: 'CORPS', label: 'Le Désir & la Tension', subtitle: "Élan charnel",
+        x: -215, y: 25,
+        desc: "Force dynamique qui maintient la distance et l'attraction entre deux corps. Sans tension ni manque, la rencontre s'éteint ; trop de fusion la dissout.",
+        subLabel: "Relation des corps", subText: "Le corps désirant révèle que la conscience n'est pas enfermée dans la tête, mais incarnée."
+      },
+      {
+        id: 'vulnerabilite', zone: 'AUTRE', kind: 'CORPS', label: 'Vulnérabilité charnelle', subtitle: "Fragilité partagée",
+        x: -255, y: 125,
+        desc: "S'exposer nu, vieillir, fatiguer : le corps nous rend perméables à la blessure comme à la tendresse. C'est dans cette faille que naît la confiance véritable.",
+        subLabel: "Relation des corps", subText: "Reconnaître sa propre fragilité physique empêche de transformer la relation en rapport de force."
+      },
+
+      // Axe MOI - MONDE : 7 Concepts Homme & Nature
+      {
+        id: 'mycelium', zone: 'MONDE', kind: 'NATURE', label: 'Mycélium & Réseaux', subtitle: "Intelligence souterraine",
+        x: 245, y: -95,
+        desc: "Sous l'humus, un réseau invisible de filaments relie les arbres, redistribue les nutriments et alerte face aux dangers. Une leçon vivante sur nos propres réseaux humains.",
+        subLabel: "Parallèle biologique", subText: "L'individu isolé est une illusion : la forêt survit comme un super-organisme interdépendant."
+      },
+      {
+        id: 'biodiversite', zone: 'MONDE', kind: 'NATURE', label: 'Biodiversité & Pluralité', subtitle: "Résilience du multiple",
+        x: 365, y: -235,
+        desc: "Un écosystème riche résiste mieux aux crises qu'une monoculture uniforme. De même, une pensée humaine s'appauvrit lorsqu'elle s'enferme dans un seul point de vue.",
+        subLabel: "Parallèle biologique", subText: "La différence n'est pas une menace mais la garantie évolutive de la survie du tout."
+      },
+      {
+        id: 'symbiose', zone: 'MONDE', kind: 'NATURE', label: 'Symbiose & Mutualisme', subtitle: "Alliance féconde",
+        x: 235, y: 35,
+        desc: "Comme l'algue et le champignon formant le lichen, deux espèces distinctes s'unissent pour créer une capacité qu'aucune ne possédait seule.",
+        subLabel: "Parallèle biologique", subText: "La coopération est un moteur du vivant aussi puissant que la compétition."
+      },
+      {
+        id: 'predation', zone: 'MONDE', kind: 'NATURE', label: 'Prédation & Survie', subtitle: "Tension vitale",
+        x: 495, y: -60,
+        desc: "Dans la nature, vivre exige aussi d'absorber, de tracer des limites et de résister. Le comportement humain porte la mémoire de cette lutte pour la persévérance dans l'être.",
+        subLabel: "Parallèle biologique", subText: "Spinoza appelle « conatus » l'effort de chaque être vivant pour persévérer dans son existence."
+      },
+      {
+        id: 'cycles', zone: 'MONDE', kind: 'NATURE', label: 'Cycles & Érosion', subtitle: "Temps long",
+        x: 475, y: 155,
+        desc: "L'eau sculpte patiemment la roche, l'automne prépare le bourgeon. Les transformations profondes chez l'homme obéissent aux mêmes rythmes lents que la biosphère.",
+        subLabel: "Parallèle biologique", subText: "Accepter la dormance et la perte permet de ne pas s'épuiser dans l'illusion de la permanence."
+      },
+      {
+        id: 'pollinisation', zone: 'MONDE', kind: 'NATURE', label: 'Pollinisation & Transmission', subtitle: "Passage invisible",
+        x: 315, y: -15,
+        desc: "Le vent et l'insecte transportent le pollen sans toujours savoir ce qu'ils fécondent. Nos paroles, nos gestes et nos idées circulent et germent de la même manière.",
+        subLabel: "Parallèle biologique", subText: "Transmettre n'est pas imposer sa copie, mais offrir une semence à un terrain libre."
+      },
+      {
+        id: 'mineral', zone: 'MONDE', kind: 'NATURE', label: 'Solitude minérale', subtitle: "Silence du monde",
+        x: 325, y: 215,
+        desc: "La roche, la montagne et la mer demeurent indifférentes à nos drames. Cette solitude cosmique apaise l'ego humain et rend au présent sa juste proportion.",
+        subLabel: "Parallèle biologique", subText: "Contempler ce qui nous dépasse dissout l'agitation et ouvre à la sobriété heureuse."
       }
     ];
+
+    // Interconnexions philosophiques de base (traits fins en pointillés)
+    const BASE_EDGES = [
+      // AUTRE
+      ['lyra', 'aria'], ['lyra', 'maeva'], ['maeva', 'selene'], ['selene', 'clara'],
+      ['lyra', 'toucher'], ['aria', 'desir'], ['selene', 'desir'], ['clara', 'vulnerabilite'],
+      ['maeva', 'vulnerabilite'], ['toucher', 'desir'], ['desir', 'vulnerabilite'],
+      // MONDE
+      ['mycelium', 'biodiversite'], ['mycelium', 'symbiose'], ['symbiose', 'pollinisation'],
+      ['biodiversite', 'predation'], ['predation', 'cycles'], ['cycles', 'mineral'],
+      ['pollinisation', 'cycles'], ['symbiose', 'mineral']
+    ];
+
+    // --- LA CITÉ DE LA PHILOSOPHIE (5 ARCHÉTYPES & THÉMATIQUES) ---
+    const CITE_CENTER = { x: 0, y: -490, r: 225 };
+
+    const CITE_THEMES = [
+      { id: 'amour', label: 'Amour & Liberté' },
+      { id: 'corps', label: 'Le Corps & le Désir' },
+      { id: 'nature', label: 'Nature & Culture' },
+      { id: 'pouvoir', label: 'Pouvoir & Solitude' },
+      { id: 'ethique', label: 'Éthique & Autre' }
+    ];
+
+    const CITE_ARCHETYPES = [
+      {
+        id: 'cite-lyra', key: 'lyra', label: 'Lyra', subtitle: "L'Anima / La Sage",
+        x: -145, y: -515,
+        prompts: {
+          amour: "Aimer quelqu'un, est-ce accepter de ne jamais le posséder tout à fait, ou chercher une fusion qui efface la distance ?",
+          corps: "Comment le corps devient-il le miroir de notre lucidité intérieure plutôt qu'un simple objet de désir ?",
+          nature: "Que nous apprend le silence d'une forêt sur la différence entre savoir et sagesse ?",
+          pouvoir: "La vraie solitude est-elle un refuge choisi pour penser librement, ou une défense contre le risque d'être blessé ?",
+          ethique: "Face à un désaccord profond avec l'autre, qu'est-ce qui prime : la vérité nue ou la préservation du lien ?"
+        }
+      },
+      {
+        id: 'cite-maeva', key: 'maeva', label: 'Maeva', subtitle: "La Mère nourricière",
+        x: -75, y: -620,
+        prompts: {
+          amour: "Peut-on prendre soin de l'autre sans l'étouffer ni s'oublier soi-même dans le don ?",
+          corps: "Quel rôle joue la tendresse physique dans la construction de la confiance au sein d'un couple ou d'une amitié ?",
+          nature: "Comme la terre qui nourrit sans demander de compte, l'homme sait-il encore donner sans attendre un retour ?",
+          pouvoir: "Le soin est-il une forme de pouvoir invisible sur celui qui dépend de nous ?",
+          ethique: "Jusqu'où s'étend notre responsabilité morale envers les êtres vulnérables qui nous entourent ?"
+        }
+      },
+      {
+        id: 'cite-selene', key: 'selene', label: 'Sélène', subtitle: "L'Ombre / La Mystérieuse",
+        x: 75, y: -620,
+        prompts: {
+          amour: "Le mystère de l'autre est-il ce qui maintient le désir vivant, ou ce qui nourrit l'inquiétude ?",
+          corps: "Pourquoi nos désirs les plus profonds se cachent-ils parfois dans l'ombre de ce que nous osons avouer ?",
+          nature: "La nuit et la dormance hivernale sont-elles nécessaires à la pensée humaine comme elles le sont au vivant ?",
+          pouvoir: "Que révèle notre rapport à la solitude sur les parts d'ombre que nous refusons d'affronter ?",
+          ethique: "Avons-nous le droit de vouloir tout savoir de l'être aimé, ou chacun mérite-t-il un jardin secret inviolable ?"
+        }
+      },
+      {
+        id: 'cite-aria', key: 'aria', label: 'Aria', subtitle: "La Muse / L'Inspiratrice",
+        x: 145, y: -515,
+        prompts: {
+          amour: "Une rencontre amoureuse doit-elle nous apaiser dans ce que nous sommes, ou nous pousser à créer une version inédite de nous-mêmes ?",
+          corps: "Comment le mouvement, la voix et le geste transforment-ils une idée abstraite en émotion partagée ?",
+          nature: "La beauté naturelle nous inspire-t-elle parce qu'elle nous ressemble, ou précisément parce qu'elle nous dépasse ?",
+          pouvoir: "La solitude féconde de l'artiste est-elle compatible avec la vie commune ?",
+          ethique: "L'élan créatif justifie-t-il de bousculer les conventions et les attentes des autres ?"
+        }
+      },
+      {
+        id: 'cite-clara', key: 'clara', label: 'Clara', subtitle: "La Guerrière / L'Égale",
+        x: 0, y: -395,
+        prompts: {
+          amour: "À quelles conditions deux volontés fortes peuvent-elles s'unir sans qu'aucune ne se soumette à l'autre ?",
+          corps: "Assumer sa vulnérabilité charnelle demande-t-il plus de courage que d'afficher une armure ?",
+          nature: "Dans la nature, la lutte pour la survie n'empêche pas la symbiose : comment traduire cet équilibre en société ?",
+          pouvoir: "Peut-on exercer une influence ou un leadership sans sombrer dans la solitude du sommet ?",
+          ethique: "Une relation sincère peut-elle exister sans confrontation loyale et sans droit au désaccord ?"
+        }
+      }
+    ];
+
+    const CITE_EDGES = [
+      ['cite-agora', 'cite-lyra'],
+      ['cite-agora', 'cite-maeva'],
+      ['cite-agora', 'cite-selene'],
+      ['cite-agora', 'cite-aria'],
+      ['cite-agora', 'cite-clara'],
+      ['cite-lyra', 'cite-maeva'],
+      ['cite-maeva', 'cite-selene'],
+      ['cite-selene', 'cite-aria'],
+      ['cite-aria', 'cite-clara'],
+      ['cite-clara', 'cite-lyra']
+    ];
+
+    // --- ÉTAT DE L'APPLICATION ---
+    let state = {
+      started: false,
+      p1: '',
+      p2: '',
+      activePlayer: 1,       // 1 ou 2
+      mode: 'explore',       // 'explore' | 'link'
+      userLinks: [],         // [{ id, from, to, by, note }]
+      citeDebates: [],       // [{ id, archetypeKey, archetypeLabel, themeId, themeLabel, question, p1Text, p2Text, aliceNote, date }]
+      selectedNodeId: null,
+      selectedLinkId: null,
+      linkSourceId: null
+    };
+
+    // État local de la modale La Cité
+    let currentCiteArchetype = 'lyra';
+    let currentCiteTheme = 'amour';
+
+    // Caméra infinie (Pan & Zoom)
+    let cam = { x: 0, y: 0, zoom: 1, targetX: 0, targetY: 0, targetZoom: 1 };
+    let isDragging = false;
+    let dragMoved = false;
+    let lastPointer = { x: 0, y: 0 };
+    let hoveredNodeId = null;
+    let ripples = []; // Ondes d'encre lors de la création d'un lien
+    let animTick = 0;
+
+    // --- STOCKAGE LOCAL ---
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          started: state.started,
+          p1: state.p1,
+          p2: state.p2,
+          userLinks: state.userLinks,
+          citeDebates: state.citeDebates
+        }));
+      } catch (e) {}
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { firstname: "", points: 0, history: [] };
+        if (!raw) return;
         const parsed = JSON.parse(raw);
-        return {
-          firstname: parsed.firstname || "",
-          points: Number(parsed.points) || 0,
-          history: Array.isArray(parsed.history) ? parsed.history : []
-        };
-      } catch {
-        return { firstname: "", points: 0, history: [] };
-      }
-    }
-
-    const appState = loadState();
-    let currentExercise = null;
-    let cameraStream = null;
-    let cameraActive = false;
-    let sourceMode = "none"; // "camera" | "meet-tab" | "none"
-    let exerciseRunning = false;
-    let secondsLeft = 60;
-    let timerInterval = null;
-    let analysisFrameId = null;
-    let prevGrayFrame = null;
-    let motionScore = 0;
-    let validFramesStreak = 0;
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2000);
-    }
-
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function updateHeader() {
-      document.getElementById("top-user").textContent = appState.firstname || "Invité";
-      document.getElementById("top-points").textContent = `${appState.points} pts`;
-    }
-
-    function setMeetStatus(text, badge) {
-      document.getElementById("meet-detect-text").textContent = text;
-      document.getElementById("meet-detect-badge").textContent = badge;
-    }
-
-    function enterMenu() {
-      const input = document.getElementById("input-firstname");
-      const err = document.getElementById("name-error");
-      const name = input.value.trim();
-      if (!name) {
-        err.textContent = "Merci d'indiquer votre prénom.";
-        input.focus();
-        return;
-      }
-      err.textContent = "";
-      appState.firstname = name;
-      saveState();
-      updateHeader();
-      renderMenu();
-      showScreen("screen-menu");
-    }
-
-    function renderMenu() {
-      document.getElementById("menu-greeting").textContent = `Bonjour ${appState.firstname} !`;
-      document.getElementById("completed-count").textContent = `${appState.history.length} validé${appState.history.length > 1 ? "s" : ""}`;
-
-      const grid = document.getElementById("exercise-grid");
-      grid.innerHTML = EXERCISES.map(ex => `
-        <article class="ex-card">
-          <div>
-            <div class="ex-top">
-              <div>
-                <span class="jp-label">${ex.durationLabel}</span>
-                <h3>${ex.title}</h3>
-              </div>
-              <span class="pts-badge">+${ex.points} pts</span>
-            </div>
-            <div class="diagram-box" style="margin:10px 0;">${ex.diagram}</div>
-            <div class="ex-meta">
-              <p><strong>Position de départ :</strong> ${ex.startPos}</p>
-              <p><strong>Description :</strong> ${ex.description}</p>
-            </div>
-            <ul class="ex-steps">${ex.steps.map(s => `<li>${s}</li>`).join("")}</ul>
-          </div>
-          <button type="button" class="btn btn-primary" onclick="openExercise(${ex.id})">Choisir cet exercice</button>
-        </article>
-      `).join("");
-
-      const hist = document.getElementById("history-list");
-      if (!appState.history.length) {
-        hist.innerHTML = `<li class="history-item"><span>Aucun exercice encore validé.</span></li>`;
-      } else {
-        hist.innerHTML = appState.history.slice(0, 20).map(item => `
-          <li class="history-item">
-            <span><strong>${item.name}</strong> — ${item.exercise}</span>
-            <span>+${item.points} pts · ${item.time}</span>
-          </li>
-        `).join("");
-      }
-    }
-
-    function openExercise(id) {
-      currentExercise = EXERCISES.find(e => e.id === id);
-      if (!currentExercise) return;
-
-      stopExerciseTimer();
-      exerciseRunning = false;
-      secondsLeft = currentExercise.durationSec;
-
-      document.getElementById("session-meta-label").textContent =
-        `Exercice ${currentExercise.id} · ${currentExercise.durationLabel} · +${currentExercise.points} pts`;
-      document.getElementById("session-title").textContent = currentExercise.title;
-      document.getElementById("reward-display").textContent = `+${currentExercise.points} pts`;
-      document.getElementById("session-diagram").innerHTML = currentExercise.diagram;
-      document.getElementById("session-details").innerHTML = `
-        <p><strong>Position de départ :</strong> ${currentExercise.startPos}</p>
-        <p><strong>Description :</strong> ${currentExercise.description}</p>
-        <ul class="ex-steps">${currentExercise.steps.map(s => `<li>${s}</li>`).join("")}</ul>
-      `;
-
-      // Afficher le bouton de capture d'onglet Meet seulement si getDisplayMedia existe
-      const canCaptureTab = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-      document.getElementById("btn-capture-meet").style.display = canCaptureTab ? "block" : "none";
-
-      renderTimer();
-      showScreen("screen-session");
-
-      if (!cameraActive) {
-        probeCameraAvailability();
-      }
-    }
-
-    async function probeCameraAvailability() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setMeetStatus("Accès caméra non supporté par ce navigateur.", "Indisponible");
-        document.getElementById("placeholder-title").textContent = "Caméra non disponible";
-        document.getElementById("placeholder-sub").textContent = "Vous pouvez tout de même utiliser le chronomètre et valider manuellement.";
-        setFeedback(false, "Mode sans caméra", "Cliquez sur Valider maintenant à la fin de l'exercice.");
-        return;
-      }
-
-      setMeetStatus("Test en amont de la caméra (vérification Google Meet)…", "Détection…");
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user" },
-          audio: false
-        });
-        attachStream(stream, "camera");
-        setMeetStatus("Caméra détectée et affichée en direct (prête même avec Meet).", "Caméra active");
-        setFeedback(false, "Caméra prête", "Cliquez sur Démarrer l'exercice pour lancer le chronomètre et l'analyse.");
-      } catch (err) {
-        const name = err && err.name ? err.name : "";
-        if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
-          setMeetStatus("Caméra occupée (probablement active sur Google Meet).", "Meet détecté / occupée");
-          document.getElementById("placeholder-title").textContent = "Caméra déjà utilisée par Google Meet";
-          document.getElementById("placeholder-sub").textContent =
-            "Sur ordinateur, cliquez sur « Capturer l'onglet Google Meet » pour afficher votre vidéo ici.";
-          setFeedback(false, "Caméra occupée", "Utilisez « Capturer l'onglet Google Meet » (ordinateur) ou le bouton Valider maintenant.");
-        } else if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-          setMeetStatus("Autorisation caméra refusée par le navigateur.", "Permission requise");
-          document.getElementById("placeholder-title").textContent = "Autorisation caméra nécessaire";
-          document.getElementById("placeholder-sub").textContent = "Cliquez sur « Allumer la caméra » et autorisez l'accès.";
-          setFeedback(false, "En attente d'autorisation", "Autorisez la caméra ou utilisez Valider maintenant.");
-        } else {
-          setMeetStatus("Caméra non détectée automatiquement.", "En attente");
-          document.getElementById("placeholder-title").textContent = "Activez la caméra";
-          document.getElementById("placeholder-sub").textContent = "Cliquez sur « Allumer la caméra » pour démarrer.";
-          setFeedback(false, "En attente", "Allumez la caméra ou cliquez sur Valider maintenant.");
+        if (parsed && parsed.started && parsed.p1 && parsed.p2) {
+          state.started = true;
+          state.p1 = parsed.p1;
+          state.p2 = parsed.p2;
+          state.userLinks = Array.isArray(parsed.userLinks) ? parsed.userLinks : [];
+          state.citeDebates = Array.isArray(parsed.citeDebates) ? parsed.citeDebates : [];
         }
+      } catch (e) {}
+    }
+
+    // --- GESTION DES NŒUDS (15 CONCEPTS + 2 MOI + CITÉ) ---
+    function getAllNodes() {
+      const citeNodes = [
+        {
+          id: 'cite-agora', zone: 'CITE', kind: 'AGORA', label: 'Agora', subtitle: 'La Cité de la Philosophie',
+          x: CITE_CENTER.x, y: -510, isCiteAgora: true,
+          desc: "Place centrale de La Cité de la Philosophie. Cliquez ici ou sur l'un des 5 archétypes féminins pour ouvrir un dialogue et enregistrer vos réponses.",
+          subLabel: "Rôle sur la carte", subText: "Chaque débat archivé est synthétisé par ALICE et sauvegardé dans votre session."
+        },
+        ...CITE_ARCHETYPES.map(a => ({
+          id: a.id, zone: 'CITE', kind: 'ARCHÉTYPE_CITÉ', archetypeKey: a.key,
+          label: a.label, subtitle: a.subtitle, x: a.x, y: a.y, isCiteArchetype: true,
+          desc: `Rencontrez ${a.label} (${a.subtitle}) dans La Cité de la Philosophie pour débattre sur 5 thématiques existentielles.`,
+          subLabel: "Interaction", subText: "Cliquez sur ce nœud pour ouvrir le salon de dialogue."
+        }))
+      ];
+
+      return [
+        {
+          id: 'moi-1', zone: 'MOI', kind: 'JOUEUR 1', label: state.p1 || 'Joueur 1', subtitle: 'MOI (Esprit 1)',
+          x: -55, y: -25, isMoi: true, player: 1,
+          desc: `Centre de conscience de ${state.p1}. Depuis ce nœud, tissez des liens vers les archétypes féminins et les corps (AUTRE) ou vers le vivant et la nature (MONDE).`,
+          subLabel: "Rôle sur la carte", subText: "Vous pouvez aussi relier votre MOI directement à celui de " + (state.p2 || 'Joueur 2') + "."
+        },
+        {
+          id: 'moi-2', zone: 'MOI', kind: 'JOUEUR 2', label: state.p2 || 'Joueur 2', subtitle: 'MOI (Esprit 2)',
+          x: 55, y: 25, isMoi: true, player: 2,
+          desc: `Centre de conscience de ${state.p2}. Depuis ce nœud, tissez des liens vers les archétypes féminins et les corps (AUTRE) ou vers le vivant et la nature (MONDE).`,
+          subLabel: "Rôle sur la carte", subText: "Chaque lien créé avec votre MOI enrichit la cartographie commune et sollicite ALICE."
+        },
+        ...CONCEPT_NODES,
+        ...citeNodes
+      ];
+    }
+
+    function getNodeById(id) {
+      return getAllNodes().find(n => n.id === id) || null;
+    }
+
+    // --- ANALYSE PHILOSOPHIQUE DYNAMIQUE D'ALICE ---
+    function analyzeLinkWithAlice(nodeA, nodeB) {
+      const pairZones = [nodeA.zone, nodeB.zone].sort().join('-');
+      if (nodeA.isMoi && nodeB.isMoi) {
+        return {
+          title: `Lien direct entre vos deux MOI`,
+          tag: 'INTERSUBJECTIVITÉ',
+          zone: 'MOI — MOI',
+          body: `${nodeA.label} et ${nodeB.label} relient directement leurs deux consciences au centre de la carte. Toute philosophie dialogique commence ici : reconnaître un autre « je » face à soi.`,
+          subLabel: "Résonance",
+          subText: "À deux, vos liens vers l'Autre et le Monde forment désormais une cartographie partagée."
+        };
+      }
+      if (pairZones === 'AUTRE-MOI') {
+        const concept = nodeA.isMoi ? nodeB : nodeA;
+        const moi = nodeA.isMoi ? nodeA : nodeB;
+        const isBody = concept.kind === 'CORPS';
+        return {
+          title: `${moi.label} ⟷ ${concept.label}`,
+          tag: isBody ? 'MOI & CORPS' : 'MOI & ARCHÉTYPE',
+          zone: 'AXE MOI — AUTRE',
+          body: isBody
+            ? `En reliant votre MOI à « ${concept.label} », vous ancrez la relation dans l'expérience sensible et charnelle. La rencontre humaine ne se joue pas qu'en idées : le corps en est le seuil.`
+            : `En vous reliant à ${concept.label} (${concept.subtitle}), vous interrogez la façon dont cette figure féminine façonne votre regard, votre désir et votre manière d'aimer.`,
+          subLabel: concept.subLabel,
+          subText: concept.subText
+        };
+      }
+      if (pairZones === 'MOI-MONDE') {
+        const concept = nodeA.isMoi ? nodeB : nodeA;
+        const moi = nodeA.isMoi ? nodeA : nodeB;
+        return {
+          title: `${moi.label} ⟷ ${concept.label}`,
+          tag: 'MOI & NATURE',
+          zone: 'AXE MOI — MONDE',
+          body: `Vous ancrez le MOI de ${moi.label} dans « ${concept.label} ». La philosophie rejoint ici l'écologie : comprendre les lois du vivant éclaire nos propres comportements humains.`,
+          subLabel: concept.subLabel,
+          subText: concept.subText
+        };
+      }
+      if (pairZones === 'AUTRE-MONDE') {
+        return {
+          title: `${nodeA.label} ⟷ ${nodeB.label}`,
+          tag: 'PONT AUTRE — MONDE',
+          zone: 'SYNTHÈSE',
+          body: `Lien remarquable entre l'intime (${nodeA.label}) et le vivant (${nodeB.label}). Ce que nous vivons dans la relation humaine — tension, soin, mystère ou mutation — répond aux mêmes rythmes que la nature.`,
+          subLabel: "Lecture d'ALICE",
+          subText: "Vous venez de dépasser la frontière entre psychologie humaine et philosophie de la nature."
+        };
+      }
+      return {
+        title: `${nodeA.label} ⟷ ${nodeB.label}`,
+        tag: 'CONNEXION',
+        zone: nodeA.zone,
+        body: `Vous tissez une passerelle directe entre « ${nodeA.label} » et « ${nodeB.label} ». Ces deux pôles se répondent désormais dans votre réseau philosophique commun.`,
+        subLabel: "Lecture d'ALICE",
+        subText: nodeB.subText || nodeA.subText
+      };
+    }
+
+    function updateAlicePanel(data) {
+      document.getElementById('alice-tag').textContent = data.tag || 'CONCEPT';
+      document.getElementById('alice-zone').textContent = data.zone || '';
+      document.getElementById('alice-title').textContent = data.title || '';
+      document.getElementById('alice-body').textContent = data.body || '';
+
+      const subBox = document.getElementById('alice-sub-box');
+      if (data.subText) {
+        document.getElementById('alice-sub-label').textContent = data.subLabel || 'Perspective';
+        document.getElementById('alice-sub-text').textContent = data.subText;
+        subBox.classList.remove('hidden');
+      } else {
+        subBox.classList.add('hidden');
+      }
+
+      // Sur mobile, ouvrir brièvement si un lien vient d'être créé
+      if (window.innerWidth < 1024 && data.autoOpen) {
+        document.getElementById('alice-panel').classList.remove('translate-x-full');
       }
     }
 
-    function attachStream(stream, mode) {
-      stopCamera();
-      cameraStream = stream;
-      sourceMode = mode;
-      const video = document.getElementById("cam-video");
-      video.srcObject = stream;
-      video.classList.toggle("no-mirror", mode === "meet-tab");
-      video.play().catch(() => {});
+    function renderLinksList() {
+      const count = state.userLinks.length;
+      document.getElementById('link-counter').textContent = count;
+      document.getElementById('alice-links-badge').textContent = count;
 
-      cameraActive = true;
-      prevGrayFrame = null;
-      document.getElementById("cam-placeholder").classList.add("hidden");
-      document.getElementById("btn-toggle-cam").textContent = "Couper la vidéo";
-      document.getElementById("motion-status").textContent = "Active";
+      const listEl = document.getElementById('alice-links-list');
+      if (count === 0) {
+        listEl.innerHTML = `<p class="text-xs text-muted italic">Aucun lien créé pour l’instant. Reliez vos MOI à l’Autre ou au Monde.</p>`;
+        return;
+      }
 
-      stream.getVideoTracks().forEach(track => {
-        track.addEventListener("ended", () => {
-          stopCamera();
-          setMeetStatus("Flux vidéo arrêté.", "En veille");
+      listEl.innerHTML = [...state.userLinks].reverse().slice(0, 8).map(l => {
+        const a = getNodeById(l.from);
+        const b = getNodeById(l.to);
+        if (!a || !b) return '';
+        return `
+          <button data-link-id="${l.id}" class="link-item w-full text-left border border-line hover:border-ink px-3 py-2 transition-colors">
+            <p class="text-xs font-serif text-ink truncate">${a.label} — ${b.label}</p>
+            <p class="text-[9px] tracking-[0.18em] uppercase text-muted mt-0.5">Tissé par ${l.by}</p>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.link-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const link = state.userLinks.find(x => x.id === btn.dataset.linkId);
+          if (!link) return;
+          const a = getNodeById(link.from);
+          const b = getNodeById(link.to);
+          if (a && b) {
+            state.selectedLinkId = link.id;
+            state.selectedNodeId = null;
+            updateAlicePanel({ ...analyzeLinkWithAlice(a, b), autoOpen: true });
+          }
+        });
+      });
+    }
+
+    // --- JOURNAL & SYNTHÈSE IA DES DÉBATS DE LA CITÉ ---
+    function generateAliceDebateSynthesis(archetype, theme, p1Text, p2Text) {
+      const len1 = p1Text.length;
+      const len2 = p2Text.length;
+      const diff = Math.abs(len1 - len2);
+      const balanceMsg = diff < 35
+        ? `Vos deux paroles se répondent avec une grande symétrie de souffle.`
+        : `${len1 > len2 ? state.p1 : state.p2} déploie une pensée plus ample, tandis que ${len1 > len2 ? state.p2 : state.p1} va droit à l'essentiel.`;
+
+      return `Sur la thématique « ${theme.label} » avec ${archetype.label}, ${balanceMsg} Vos réponses tracent un pont vivant entre le Moi, l'Autre et le Monde : gardez cette tension féconde entre vos deux regards comme moteur de la suite du parcours.`;
+    }
+
+    function renderAliceDebatesList() {
+      const count = state.citeDebates.length;
+      document.getElementById('alice-debates-badge').textContent = count;
+      const listEl = document.getElementById('alice-debates-list');
+      if (count === 0) {
+        listEl.innerHTML = `<p class="text-xs text-muted italic">Visitez La Cité de la Philosophie pour dialoguer avec les 5 archétypes.</p>`;
+        return;
+      }
+      listEl.innerHTML = [...state.citeDebates].reverse().slice(0, 5).map(d => `
+        <button data-arch="${d.archetypeKey}" data-theme="${d.themeId}" class="alice-debate-item w-full text-left border border-line hover:border-ink px-3 py-2 transition-colors">
+          <p class="text-xs font-serif text-ink truncate">${d.archetypeLabel} — ${d.themeLabel}</p>
+          <p class="text-[9px] tracking-[0.16em] uppercase text-muted mt-0.5">${state.p1} & ${state.p2}</p>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('.alice-debate-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openCiteModal(btn.dataset.arch, btn.dataset.theme);
+        });
+      });
+    }
+
+    function renderCiteModalContent() {
+      const arch = CITE_ARCHETYPES.find(a => a.key === currentCiteArchetype) || CITE_ARCHETYPES[0];
+      const theme = CITE_THEMES.find(t => t.id === currentCiteTheme) || CITE_THEMES[0];
+
+      document.getElementById('cite-modal-title').textContent = `Dialogue avec ${arch.label}`;
+      document.getElementById('cite-speaker-name').textContent = `${arch.label} — ${arch.subtitle}`;
+      document.getElementById('cite-theme-label').textContent = theme.label;
+      document.getElementById('cite-question-text').textContent = arch.prompts[theme.id];
+      document.getElementById('cite-label-p1').textContent = `Réponse — ${state.p1}`;
+      document.getElementById('cite-label-p2').textContent = `Réponse — ${state.p2}`;
+
+      // Onglets archétypes
+      const archTabs = document.getElementById('cite-archetype-tabs');
+      archTabs.innerHTML = CITE_ARCHETYPES.map(a => {
+        const active = a.key === currentCiteArchetype;
+        return `<button type="button" data-arch="${a.key}" class="cite-arch-btn px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase border transition-colors ${active ? 'bg-ink text-washi border-ink' : 'bg-surface text-ink border-line hover:border-ink'}">${a.label}</button>`;
+      }).join('');
+      archTabs.querySelectorAll('.cite-arch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCiteArchetype = btn.dataset.arch;
+          document.getElementById('cite-alice-box').classList.add('hidden');
+          renderCiteModalContent();
         });
       });
 
-      startPoseAnalysisLoop();
-    }
-
-    async function toggleCamera() {
-      if (cameraActive) {
-        stopCamera();
-        setMeetStatus("Vidéo coupée.", "En veille");
-        return;
-      }
-      await probeCameraAvailability();
-    }
-
-    async function captureMeetTab() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        showToast("Non supporté sur ce navigateur mobile");
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: { cursor: "never" },
-          audio: false
+      // Onglets thématiques
+      const themeTabs = document.getElementById('cite-theme-tabs');
+      themeTabs.innerHTML = CITE_THEMES.map(t => {
+        const active = t.id === currentCiteTheme;
+        return `<button type="button" data-theme="${t.id}" class="cite-theme-btn px-2.5 py-1 text-[9px] tracking-[0.16em] uppercase border transition-colors ${active ? 'bg-ink text-washi border-ink' : 'bg-washi text-muted border-line hover:border-ink hover:text-ink'}">${t.label}</button>`;
+      }).join('');
+      themeTabs.querySelectorAll('.cite-theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCiteTheme = btn.dataset.theme;
+          document.getElementById('cite-alice-box').classList.add('hidden');
+          renderCiteModalContent();
         });
-        attachStream(stream, "meet-tab");
-        setMeetStatus("Onglet Google Meet capturé et affiché en direct.", "Meet connecté");
-        setFeedback(false, "Flux Google Meet actif", "Cliquez sur Démarrer l'exercice pour lancer le chronomètre et l'analyse.");
-      } catch (err) {
-        showToast("Capture d'onglet annulée");
+      });
+
+      // Historique des débats enregistrés
+      const histList = document.getElementById('cite-history-list');
+      document.getElementById('cite-history-count').textContent = state.citeDebates.length;
+      if (state.citeDebates.length === 0) {
+        histList.innerHTML = `<p class="text-xs text-muted italic">Aucune réponse enregistrée pour le moment.</p>`;
+      } else {
+        histList.innerHTML = [...state.citeDebates].reverse().map(d => `
+          <div class="border border-line p-3.5 bg-washi/50 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[9px] tracking-[0.18em] uppercase text-muted">
+              <span class="text-ink font-medium">${d.archetypeLabel} • ${d.themeLabel}</span>
+              <span>${d.date}</span>
+            </div>
+            <p class="font-serif text-xs italic text-muted">« ${d.question} »</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div class="border-l border-ink pl-2.5">
+                <p class="text-[9px] uppercase tracking-[0.15em] text-muted">${state.p1}</p>
+                <p class="text-xs text-ink mt-0.5 leading-relaxed">${d.p1Text}</p>
+              </div>
+              <div class="border-l border-ink pl-2.5">
+                <p class="text-[9px] uppercase tracking-[0.15em] text-muted">${state.p2}</p>
+                <p class="text-xs text-ink mt-0.5 leading-relaxed">${d.p2Text}</p>
+              </div>
+            </div>
+            <p class="text-[11px] font-serif text-ink/80 border-t border-line pt-2"><strong class="font-sans text-[9px] uppercase tracking-[0.16em] mr-1">ALICE :</strong>${d.aliceNote}</p>
+          </div>
+        `).join('');
       }
     }
 
-    function stopCamera() {
-      if (analysisFrameId) {
-        cancelAnimationFrame(analysisFrameId);
-        analysisFrameId = null;
+    function openCiteModal(archetypeKey = 'lyra', themeId = null) {
+      currentCiteArchetype = archetypeKey || 'lyra';
+      if (themeId) currentCiteTheme = themeId;
+      document.getElementById('cite-alice-box').classList.add('hidden');
+      renderCiteModalContent();
+      document.getElementById('cite-modal').classList.remove('hidden');
+    }
+
+    // --- CONVERSION COORDONNÉES MONDE ⟷ ÉCRAN ---
+    const canvas = document.getElementById('omiris-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function screenToWorld(sx, sy) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (sx - rect.left - rect.width / 2) / cam.zoom + cam.x,
+        y: (sy - rect.top - rect.height / 2) / cam.zoom + cam.y
+      };
+    }
+
+    function hitTestNode(sx, sy) {
+      const w = screenToWorld(sx, sy);
+      const nodes = getAllNodes();
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        const radius = (n.isMoi ? 24 : 20) / Math.min(1.2, cam.zoom);
+        if (Math.hypot(w.x - n.x, w.y - n.y) <= Math.max(20, radius)) return n;
       }
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
+      return null;
+    }
+
+    // --- DESSIN DE LA CARTOGRAPHIE INFINIE ---
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    function renderCanvas() {
+      // Lissage doux de la caméra
+      cam.x += (cam.targetX - cam.x) * 0.14;
+      cam.y += (cam.targetY - cam.y) * 0.14;
+      cam.zoom += (cam.targetZoom - cam.zoom) * 0.14;
+      animTick += 0.03;
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#F8F8F5';
+      ctx.fillRect(0, 0, w, h);
+
+      // Transformation caméra
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+
+      // Grille japonaise infinie très subtile
+      const step = 80;
+      const left = cam.x - (w / 2) / cam.zoom;
+      const right = cam.x + (w / 2) / cam.zoom;
+      const top = cam.y - (h / 2) / cam.zoom;
+      const bottom = cam.y + (h / 2) / cam.zoom;
+      ctx.strokeStyle = 'rgba(17, 17, 17, 0.04)';
+      ctx.lineWidth = 1 / cam.zoom;
+      ctx.beginPath();
+      for (let gx = Math.floor(left / step) * step; gx <= right; gx += step) {
+        ctx.moveTo(gx, top); ctx.lineTo(gx, bottom);
       }
-      const video = document.getElementById("cam-video");
-      video.srcObject = null;
-      const canvas = document.getElementById("pose-canvas");
-      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
-
-      cameraActive = false;
-      sourceMode = "none";
-      prevGrayFrame = null;
-      document.getElementById("cam-placeholder").classList.remove("hidden");
-      document.getElementById("btn-toggle-cam").textContent = "Allumer la caméra";
-      document.getElementById("motion-status").textContent = "En attente";
-    }
-
-    function startExercise() {
-      if (!currentExercise) return;
-      exerciseRunning = true;
-      secondsLeft = currentExercise.durationSec;
-      renderTimer();
-      stopExerciseTimer();
-      timerInterval = setInterval(() => {
-        secondsLeft--;
-        renderTimer();
-        if (secondsLeft <= 0) {
-          finishExercise(false);
-        }
-      }, 1000);
-      showToast("Exercice démarré !");
-    }
-
-    function stopExerciseTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
+      for (let gy = Math.floor(top / step) * step; gy <= bottom; gy += step) {
+        ctx.moveTo(left, gy); ctx.lineTo(right, gy);
       }
-    }
-
-    function renderTimer() {
-      const m = Math.floor(secondsLeft / 60);
-      const s = secondsLeft % 60;
-      document.getElementById("timer-display").textContent =
-        `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function setFeedback(isValid, tag, text) {
-      const banner = document.getElementById("feedback-banner");
-      banner.classList.toggle("valid", Boolean(isValid));
-      document.getElementById("feedback-tag").textContent = tag;
-      document.getElementById("feedback-text").textContent = text;
-    }
-
-    function startPoseAnalysisLoop() {
-      const video = document.getElementById("cam-video");
-      const canvas = document.getElementById("pose-canvas");
-      const ctx = canvas.getContext("2d");
-      const sampleCanvas = document.createElement("canvas");
-      const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
-      const w = 96;
-      const h = 60;
-      sampleCanvas.width = w;
-      sampleCanvas.height = h;
-
-      const tick = () => {
-        if (!cameraActive) return;
-
-        if (canvas.width !== video.clientWidth || canvas.height !== video.clientHeight) {
-          canvas.width = video.clientWidth || 640;
-          canvas.height = video.clientHeight || 400;
-        }
-
-        sampleCtx.drawImage(video, 0, 0, w, h);
-        const frame = sampleCtx.getImageData(0, 0, w, h).data;
-        const gray = new Uint8Array(w * h);
-        let activePixels = 0;
-
-        for (let i = 0, p = 0; i < frame.length; i += 4, p++) {
-          const g = (frame[i] * 0.299 + frame[i + 1] * 0.587 + frame[i + 2] * 0.114) | 0;
-          gray[p] = g;
-          if (prevGrayFrame && Math.abs(g - prevGrayFrame[p]) > 24) {
-            activePixels++;
-          }
-        }
-        prevGrayFrame = gray;
-
-        const ratio = activePixels / (w * h);
-        motionScore = Math.min(100, Math.round(ratio * 420));
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = "rgba(255,255,255,0.65)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([7, 7]);
-        ctx.strokeRect(canvas.width * 0.22, canvas.height * 0.08, canvas.width * 0.56, canvas.height * 0.84);
+      ctx.stroke();
+      // 1. LES 4 GRANDES ZONES SUBTILES (AUTRE / MOI / MONDE / CITÉ)
+      const zones = [
+        { label: 'AUTRE', sub: 'Archétypes & Corps', x: -390, y: 0, r: 295 },
+        { label: 'MOI', sub: 'Consciences actives', x: 0, y: 0, r: 135 },
+        { label: 'MONDE', sub: 'Nature & Vivant', x: 390, y: 0, r: 295 },
+        { label: 'LA CITÉ DE LA PHILOSOPHIE', sub: 'Agora & 5 Archétypes', x: CITE_CENTER.x, y: CITE_CENTER.y, r: CITE_CENTER.r }
+      ];
+      zones.forEach(z => {
+        ctx.strokeStyle = z.label.startsWith('LA CITÉ') ? 'rgba(17, 17, 17, 0.22)' : 'rgba(17, 17, 17, 0.10)';
+        ctx.lineWidth = z.label.startsWith('LA CITÉ') ? 1.2 : 1;
+        ctx.setLineDash([5, 7]);
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.setLineDash([]);
 
-        if (exerciseRunning && currentExercise) {
-          if (motionScore >= 14) {
-            validFramesStreak++;
-            document.getElementById("motion-status").textContent = `Validé (${motionScore}%)`;
-            if (validFramesStreak > 12) {
-              setFeedback(true, "Mouvement valide", currentExercise.validHint);
-            }
-          } else {
-            validFramesStreak = 0;
-            document.getElementById("motion-status").textContent = "À corriger";
-            setFeedback(false, "Correction du mouvement", currentExercise.correctionHint);
-          }
+        ctx.fillStyle = z.label.startsWith('LA CITÉ') ? 'rgba(17, 17, 17, 0.36)' : 'rgba(17, 17, 17, 0.16)';
+        ctx.font = '500 13px "Noto Serif JP", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(z.label, z.x, z.y - z.r + 24);
+        ctx.font = '400 9px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(17, 17, 17, 0.28)';
+        ctx.fillText(z.sub.toUpperCase(), z.x, z.y - z.r + 38);
+      });
+
+      const nodes = getAllNodes();
+      const nodeMap = {};
+      nodes.forEach(n => nodeMap[n.id] = n);
+
+      // 2. INTERCONNEXIONS DE BASE (traits fins pointillés)
+      ctx.strokeStyle = 'rgba(17, 17, 17, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      [...BASE_EDGES, ...CITE_EDGES].forEach(([idA, idB]) => {
+        const a = nodeMap[idA], b = nodeMap[idB];
+        if (!a || !b) return;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // 3. LIENS TISSÉS PAR LES JOUEURS (encre noire épaisse)
+      state.userLinks.forEach(l => {
+        const a = nodeMap[l.from], b = nodeMap[l.to];
+        if (!a || !b) return;
+        const isSelected = state.selectedLinkId === l.id;
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = isSelected ? 3.2 : 2;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      });
+
+      // 4. ONDES D'ENCRE DE CRÉATION
+      ripples = ripples.filter(rp => rp.alpha > 0.02);
+      ripples.forEach(rp => {
+        ctx.strokeStyle = `rgba(17, 17, 17, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        rp.r += 1.6;
+        rp.alpha *= 0.94;
+      });
+
+      // 5. DESSIN DES NŒUDS
+      nodes.forEach(n => {
+        const isSelected = state.selectedNodeId === n.id;
+        const isLinkSource = state.linkSourceId === n.id;
+        const isHovered = hoveredNodeId === n.id;
+
+        // Halo si source de tissage ou sélectionné
+        if (isLinkSource || isSelected) {
+          const pulse = isLinkSource ? 18 + Math.sin(animTick * 2.5) * 4 : 15;
+          ctx.strokeStyle = isLinkSource ? '#111111' : 'rgba(17,17,17,0.4)';
+          ctx.lineWidth = isLinkSource ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, pulse, 0, Math.PI * 2);
+          ctx.stroke();
         }
 
-        analysisFrameId = requestAnimationFrame(tick);
-      };
+        if (n.isMoi) {
+          // Nœud MOI (double cercle encre plein)
+          ctx.fillStyle = '#111111';
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, isHovered ? 12 : 10, 0, Math.PI * 2);
+          ctx.fill();
 
-      analysisFrameId = requestAnimationFrame(tick);
-    }
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 15, 0, Math.PI * 2);
+          ctx.stroke();
 
-    function playSuccessSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const notes = [523.25, 659.25, 783.99];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          const start = ctx.currentTime + idx * 0.14;
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.exponentialRampToValueAtTime(0.18, start + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + 0.5);
-        });
-      } catch {}
-    }
+          ctx.fillStyle = '#111111';
+          ctx.font = '600 12px "Noto Serif JP", serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.label, n.x, n.y + 30);
+          ctx.font = '500 8px Inter, sans-serif';
+          ctx.fillStyle = '#6B6B65';
+          ctx.fillText(`MOI • J${n.player}`, n.x, n.y - 21);
+        } else if (n.isCiteAgora) {
+          // Carré sacré double bordure pour l'Agora de la Cité
+          const s = isHovered ? 12 : 10;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(n.x - s, n.y - s, s * 2, s * 2);
+          ctx.strokeRect(n.x - s, n.y - s, s * 2, s * 2);
+          ctx.strokeStyle = 'rgba(17,17,17,0.35)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(n.x - s - 4, n.y - s - 4, (s + 4) * 2, (s + 4) * 2);
 
-    function finishExercise(manual) {
-      if (!currentExercise) return;
-      stopExerciseTimer();
-      exerciseRunning = false;
-      playSuccessSound();
+          ctx.fillStyle = '#111111';
+          ctx.font = '600 11px "Noto Serif JP", serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('AGORA', n.x, n.y + 28);
+          ctx.font = '400 8px Inter, sans-serif';
+          ctx.fillStyle = '#6B6B65';
+          ctx.fillText('CLIQUEZ POUR DÉBATTRE', n.x, n.y + 40);
+        } else if (n.kind === 'ARCHÉTYPE' || n.kind === 'ARCHÉTYPE_CITÉ') {
+          // Losange élégant pour les 5 Archétypes féminins
+          const s = isHovered ? 9.5 : 8;
+          ctx.fillStyle = (isSelected || n.kind === 'ARCHÉTYPE_CITÉ') ? '#111111' : '#FFFFFF';
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y - s);
+          ctx.lineTo(n.x + s, n.y);
+          ctx.lineTo(n.x, n.y + s);
+          ctx.lineTo(n.x - s, n.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
 
-      appState.points += currentExercise.points;
-      const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      appState.history.unshift({
-        name: appState.firstname,
-        exercise: currentExercise.title,
-        points: currentExercise.points,
-        time: now
+          ctx.fillStyle = '#111111';
+          ctx.font = '500 11px "Noto Serif JP", serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.label, n.x, n.y + 20);
+        } else {
+          // Cercle épuré pour Corps et Nature
+          const r = isHovered ? 7.5 : 6;
+          ctx.fillStyle = isSelected ? '#111111' : (n.kind === 'CORPS' ? '#F8F8F5' : '#FFFFFF');
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = n.kind === 'CORPS' ? 1.8 : 1.3;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#111111';
+          ctx.font = '400 10.5px "Noto Serif JP", serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.label, n.x, n.y + 18);
+        }
       });
-      saveState();
-      updateHeader();
 
-      showToast(`Bravo ${appState.firstname} ! +${currentExercise.points} pts`);
-      setFeedback(
-        true,
-        manual ? "Exercice validé" : "Exercice terminé",
-        `+${currentExercise.points} points ajoutés. Vous pouvez revenir à la liste des exercices.`
-      );
+      ctx.restore();
+      requestAnimationFrame(renderCanvas);
     }
 
-    function backToMenu() {
-      stopExerciseTimer();
-      exerciseRunning = false;
-      renderMenu();
-      showScreen("screen-menu");
+    // --- INTERACTIONS & CRÉATION DE LIENS ---
+    function setMode(newMode) {
+      state.mode = newMode;
+      const btnExp = document.getElementById('btn-mode-explore');
+      const btnLink = document.getElementById('btn-mode-link');
+      const banner = document.getElementById('weaving-banner');
+
+      if (newMode === 'link') {
+        btnLink.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-ink text-washi border border-ink transition-colors';
+        btnExp.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-transparent text-ink border border-line hover:border-ink transition-colors';
+        // Pré-sélectionne le MOI du joueur actif si aucune source
+        state.linkSourceId = `moi-${state.activePlayer}`;
+        const activeName = state.activePlayer === 1 ? state.p1 : state.p2;
+        banner.textContent = `Tissage depuis MOI de ${activeName} → cliquez une cible`;
+        banner.classList.remove('hidden');
+      } else {
+        btnExp.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-ink text-washi border border-ink transition-colors';
+        btnLink.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-transparent text-ink border border-line hover:border-ink transition-colors';
+        state.linkSourceId = null;
+        banner.classList.add('hidden');
+      }
     }
 
-    function quitSession() {
-      stopExerciseTimer();
-      stopCamera();
-      exerciseRunning = false;
-      currentExercise = null;
-      document.getElementById("input-firstname").value = "";
-      showScreen("screen-welcome");
+    function setActivePlayer(num) {
+      state.activePlayer = num;
+      const b1 = document.getElementById('btn-player-1');
+      const b2 = document.getElementById('btn-player-2');
+      if (num === 1) {
+        b1.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-ink text-washi border border-ink transition-colors truncate max-w-[140px]';
+        b2.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-transparent text-ink border border-line hover:border-ink transition-colors truncate max-w-[140px]';
+      } else {
+        b2.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-ink text-washi border border-ink transition-colors truncate max-w-[140px]';
+        b1.className = 'px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase bg-transparent text-ink border border-line hover:border-ink transition-colors truncate max-w-[140px]';
+      }
+      if (state.mode === 'link') setMode('link');
     }
 
-    updateHeader();
-    if (appState.firstname) {
-      document.getElementById("input-firstname").value = appState.firstname;
+    function handleNodeClick(node) {
+      // Clic sur l'Agora ou un archétype de La Cité de la Philosophie -> ouvrir le salon de dialogue
+      if (state.mode === 'explore' && (node.isCiteAgora || node.isCiteArchetype)) {
+        openCiteModal(node.archetypeKey || 'lyra');
+        updateAlicePanel({
+          tag: 'LA CITÉ',
+          zone: 'AGORA',
+          title: node.isCiteAgora ? 'La Cité de la Philosophie' : `Dialogue avec ${node.label}`,
+          body: node.desc,
+          subLabel: 'Débats enregistrés',
+          subText: `${state.citeDebates.length} discussion(s) archivée(s) dans votre session.`
+        });
+        return;
+      }
+
+      // Si mode tissage actif et une source est déjà choisie
+      if (state.mode === 'link' && state.linkSourceId && state.linkSourceId !== node.id) {
+        const src = getNodeById(state.linkSourceId);
+        if (src) {
+          const exists = state.userLinks.some(
+            l => (l.from === src.id && l.to === node.id) || (l.from === node.id && l.to === src.id)
+          );
+          if (!exists) {
+            const byName = state.activePlayer === 1 ? state.p1 : state.p2;
+            const newLink = {
+              id: 'L' + Date.now(),
+              from: src.id,
+              to: node.id,
+              by: byName
+            };
+            state.userLinks.push(newLink);
+            saveState();
+            renderLinksList();
+            ripples.push({ x: node.x, y: node.y, r: 8, alpha: 0.75 });
+            ripples.push({ x: src.x, y: src.y, r: 8, alpha: 0.55 });
+            state.selectedLinkId = newLink.id;
+            state.selectedNodeId = null;
+          }
+          updateAlicePanel({ ...analyzeLinkWithAlice(src, node), autoOpen: true });
+          setMode('explore');
+          return;
+        }
+      }
+
+      // En mode exploration, cliquer sur un nœud MOI permet de le sélectionner ET d'inspecter
+      state.selectedNodeId = node.id;
+      state.selectedLinkId = null;
+      updateAlicePanel({
+        tag: node.kind,
+        zone: node.zone,
+        title: node.label,
+        body: node.desc,
+        subLabel: node.subLabel,
+        subText: node.subText,
+        autoOpen: true
+      });
     }
+
+    function focusZone(zone) {
+      if (zone === 'AUTRE') { cam.targetX = -370; cam.targetY = 0; cam.targetZoom = 1.05; }
+      else if (zone === 'MONDE') { cam.targetX = 370; cam.targetY = 0; cam.targetZoom = 1.05; }
+      else if (zone === 'CITE') { cam.targetX = CITE_CENTER.x; cam.targetY = CITE_CENTER.y; cam.targetZoom = window.innerWidth < 768 ? 0.72 : 1.02; }
+      else { cam.targetX = 0; cam.targetY = 0; cam.targetZoom = 1; }
+
+      document.querySelectorAll('.zone-btn').forEach(btn => {
+        const active = btn.dataset.zone === zone;
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-muted', !active);
+        if (btn.closest('header')) {
+          btn.classList.toggle('border-b', active);
+          btn.classList.toggle('border-ink', active);
+        }
+      });
+
+      const zoneMsgs = {
+        AUTRE: { tag: 'ZONE AUTRE', zone: 'MOI — AUTRE', title: 'Archétypes féminins & Corps', body: 'Explorez les 5 figures psychologiques (Lyra, Maeva, Sélène, Aria, Clara) et les 3 dimensions charnelles du lien humain.', subLabel: 'Conseil d’ALICE', subText: 'Tissez un lien entre votre MOI et un archétype ou un point du corps pour lire l’analyse.' },
+        MOI: { tag: 'ZONE MOI', zone: 'CENTRE', title: 'Vos deux consciences', body: `${state.p1} et ${state.p2} occupent le centre de la cartographie. Tous les chemins vers l’Autre et vers le Monde partent d’ici.`, subLabel: 'Conseil d’ALICE', subText: 'Essayez aussi de relier vos deux MOI directement entre eux.' },
+        MONDE: { tag: 'ZONE MONDE', zone: 'MOI — MONDE', title: 'Philosophie du Vivant', body: 'Du mycélium à la solitude minérale, découvrez comment le fonctionnement de la nature éclaire nos comportements humains.', subLabel: 'Conseil d’ALICE', subText: 'Vous pouvez même relier un point de la zone AUTRE à un point de la zone MONDE.' },
+        CITE: { tag: 'LA CITÉ', zone: 'AGORA', title: 'La Cité de la Philosophie', body: 'Les 5 archétypes féminins vous attendent autour de l’Agora. Cliquez sur l’un d’eux ou sur l’Agora pour ouvrir un débat thématique.', subLabel: 'Conseil d’ALICE', subText: 'Vos deux réponses sont sauvegardées et commentées instantanément.' }
+      };
+      updateAlicePanel(zoneMsgs[zone]);
+    }
+
+    function enterApp() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      document.getElementById('btn-player-1').textContent = `MOI — ${state.p1}`;
+      document.getElementById('btn-player-2').textContent = `MOI — ${state.p2}`;
+      renderLinksList();
+      renderAliceDebatesList();
+      resizeCanvas();
+      // Zoom initial adapté mobile / desktop
+      cam.zoom = cam.targetZoom = window.innerWidth < 768 ? 0.68 : 0.92;
+      cam.x = cam.targetX = 0;
+      cam.y = cam.targetY = 0;
+    }
+
+    // --- INITIALISATION & ÉVÉNEMENTS ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Formulaire connexion
+      document.getElementById('login-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const p1 = document.getElementById('input-p1').value.trim();
+        const p2 = document.getElementById('input-p2').value.trim();
+        if (!p1 || !p2) return;
+        state.started = true;
+        state.p1 = p1;
+        state.p2 = p2;
+        saveState();
+        enterApp();
+      });
+
+      // Sélecteurs Joueur & Mode
+      document.getElementById('btn-player-1').addEventListener('click', () => setActivePlayer(1));
+      document.getElementById('btn-player-2').addEventListener('click', () => setActivePlayer(2));
+      document.getElementById('btn-mode-explore').addEventListener('click', () => setMode('explore'));
+      document.getElementById('btn-mode-link').addEventListener('click', () => setMode('link'));
+
+      // Zones
+      document.querySelectorAll('.zone-btn').forEach(btn => {
+        btn.addEventListener('click', () => focusZone(btn.dataset.zone));
+      });
+
+      // Zoom
+      document.getElementById('btn-zoom-in').addEventListener('click', () => { cam.targetZoom = Math.min(2.6, cam.targetZoom * 1.22); });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => { cam.targetZoom = Math.max(0.35, cam.targetZoom * 0.8); });
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => focusZone('MOI'));
+
+      // Panneau mobile ALICE
+      const alicePanel = document.getElementById('alice-panel');
+      document.getElementById('btn-toggle-alice').addEventListener('click', () => alicePanel.classList.toggle('translate-x-full'));
+      document.getElementById('btn-close-alice').addEventListener('click', () => alicePanel.classList.add('translate-x-full'));
+
+      // Modale La Cité de la Philosophie
+      document.getElementById('btn-close-cite').addEventListener('click', () => {
+        document.getElementById('cite-modal').classList.add('hidden');
+      });
+      document.getElementById('cite-response-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const p1Text = document.getElementById('cite-resp-p1').value.trim();
+        const p2Text = document.getElementById('cite-resp-p2').value.trim();
+        if (!p1Text || !p2Text) return;
+
+        const arch = CITE_ARCHETYPES.find(a => a.key === currentCiteArchetype) || CITE_ARCHETYPES[0];
+        const theme = CITE_THEMES.find(t => t.id === currentCiteTheme) || CITE_THEMES[0];
+        const aliceNote = generateAliceDebateSynthesis(arch, theme, p1Text, p2Text);
+
+        state.citeDebates.push({
+          id: 'D' + Date.now(),
+          archetypeKey: arch.key,
+          archetypeLabel: arch.label,
+          themeId: theme.id,
+          themeLabel: theme.label,
+          question: arch.prompts[theme.id],
+          p1Text,
+          p2Text,
+          aliceNote,
+          date: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+        });
+        saveState();
+        renderAliceDebatesList();
+
+        document.getElementById('cite-resp-p1').value = '';
+        document.getElementById('cite-resp-p2').value = '';
+        document.getElementById('cite-alice-text').textContent = aliceNote;
+        document.getElementById('cite-alice-box').classList.remove('hidden');
+
+        updateAlicePanel({
+          tag: 'SYNTHÈSE CITÉ',
+          zone: `${arch.label} • ${theme.label}`,
+          title: 'Nouveau débat archivé',
+          body: aliceNote,
+          subLabel: 'Journal',
+          subText: `${state.citeDebates.length} débat(s) enregistré(s) dans La Cité.`
+        });
+        renderCiteModalContent();
+      });
+
+      // Quitter session
+      const quitModal = document.getElementById('quit-modal');
+      document.getElementById('btn-quit').addEventListener('click', () => quitModal.classList.remove('hidden'));
+      document.getElementById('btn-cancel-quit').addEventListener('click', () => quitModal.classList.add('hidden'));
+      document.getElementById('btn-confirm-quit').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          started: false, p1: '', p2: '', activePlayer: 1, mode: 'explore',
+          userLinks: [], citeDebates: [], selectedNodeId: null, selectedLinkId: null, linkSourceId: null
+        };
+        quitModal.classList.add('hidden');
+        document.getElementById('cite-modal').classList.add('hidden');
+        document.getElementById('login-form').reset();
+        document.getElementById('view-app').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('hidden');
+      });
+
+      // Souris & Touch sur le Canvas (Pan & Clic & Zoom molette)
+      canvas.addEventListener('pointerdown', e => {
+        isDragging = true;
+        dragMoved = false;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+
+        if (isDragging) {
+          if (Math.hypot(dx, dy) > 2) dragMoved = true;
+          cam.x -= dx / cam.zoom;
+          cam.y -= dy / cam.zoom;
+          cam.targetX = cam.x;
+          cam.targetY = cam.y;
+          lastPointer = { x: e.clientX, y: e.clientY };
+        } else {
+          const hit = hitTestNode(e.clientX, e.clientY);
+          hoveredNodeId = hit ? hit.id : null;
+          canvas.style.cursor = hit ? 'pointer' : 'grab';
+        }
+      });
+
+      canvas.addEventListener('pointerup', e => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!dragMoved) {
+          const hit = hitTestNode(e.clientX, e.clientY);
+          if (hit) handleNodeClick(hit);
+        }
+      });
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        cam.targetZoom = Math.max(0.35, Math.min(2.6, cam.targetZoom * factor));
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      if (state.started) enterApp();
+      requestAnimationFrame(renderCanvas);
+    });
   </script>
 </body>
 </html>
