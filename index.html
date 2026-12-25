@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FitMe' — Séance de fitness</title>
+  <title>Fit'Me — Atelier Caméra & Mouvements</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -11,7 +11,7 @@
       --muted: #666666;
       --border: #e2e2e2;
       --soft: #f5f5f5;
-      --accent: #000000;
+      --ink: #000000;
     }
 
     * {
@@ -22,21 +22,20 @@
     }
 
     html, body {
-      height: 100%;
-      background-color: var(--bg);
+      min-height: 100%;
+      background: var(--bg);
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans", "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
 
     .app {
-      max-width: 520px;
-      min-height: 100vh;
+      max-width: 780px;
       margin: 0 auto;
-      padding: 20px 18px 44px;
+      padding: 20px 18px 56px;
       display: flex;
       flex-direction: column;
-      position: relative;
+      gap: 18px;
     }
 
     /* Header */
@@ -44,10 +43,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      border-bottom: 1px solid var(--fg);
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -55,44 +54,40 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 0.04em;
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
     }
 
-    .topbar-right {
+    .topbar-meta {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .score-pill {
-      font-size: 0.82rem;
+    .pill {
+      font-size: 0.8rem;
       font-weight: 600;
       border: 1.5px solid var(--fg);
       border-radius: 999px;
-      padding: 4px 11px;
+      padding: 4px 12px;
+      background: var(--bg);
+      color: var(--fg);
       white-space: nowrap;
     }
 
-    .board-jump {
-      font-size: 0.78rem;
-      font-weight: 600;
+    .pill-soft {
       background: var(--soft);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      cursor: pointer;
-      font-family: inherit;
-      white-space: nowrap;
+      border-color: var(--border);
+      color: var(--muted);
     }
 
     /* Screens */
     .screen {
       display: none;
       flex-direction: column;
-      flex: 1;
-      animation: fadeIn 0.25s ease;
+      gap: 16px;
+      animation: fadeIn 0.22s ease;
     }
 
     .screen.active {
@@ -104,190 +99,102 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Typography */
+    .jp-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      display: block;
+    }
+
     h1 {
-      font-size: 1.7rem;
+      font-size: 1.85rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 6px;
     }
 
     h2 {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 700;
       letter-spacing: -0.01em;
-      margin-bottom: 6px;
     }
 
     h3 {
-      font-size: 0.96rem;
+      font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
-      margin-bottom: 8px;
     }
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 18px;
+      font-size: 0.95rem;
     }
 
-    .jp-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    /* Hero Enso */
-    .enso-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    /* Welcome */
+    .hero {
+      border: 1.5px solid var(--fg);
+      border-radius: 20px;
+      padding: 28px 20px;
       text-align: center;
-      margin: 6px 0 20px;
-    }
-
-    .enso-wrap svg {
-      width: 68px;
-      height: 68px;
-      margin-bottom: 10px;
-    }
-
-    /* Mode Selector */
-    .mode-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .mode-btn {
       background: var(--bg);
-      color: var(--fg);
+    }
+
+    .hero svg {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 12px;
+      display: block;
+    }
+
+    .card {
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 10px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-
-    .mode-btn .icon {
-      font-size: 1.3rem;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .mode-btn .label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      display: block;
-    }
-
-    .mode-btn.selected {
-      background: var(--fg);
-      color: var(--bg);
-      border-color: var(--fg);
-    }
-
-    /* Team Selector */
-    .team-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .team-btn {
+      border-radius: 16px;
+      padding: 18px;
       background: var(--bg);
-      color: var(--fg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 8px;
-      text-align: center;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      transition: all 0.15s ease;
     }
 
-    .team-btn.selected {
-      background: var(--fg);
-      color: var(--bg);
-      border-color: var(--fg);
-    }
-
-    .team-members-box {
-      border: 1px solid var(--border);
+    .card-soft {
       background: var(--soft);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-    }
-
-    .team-members-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    /* Input & Select */
-    .field {
-      margin-bottom: 16px;
+      border-color: var(--border);
     }
 
     .field label {
       display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
 
-    .field input,
-    .field select {
+    .field input {
       width: 100%;
-      padding: 13px 15px;
-      font-size: 0.98rem;
-      border: 1.5px solid var(--border);
+      padding: 14px 16px;
+      font-size: 1rem;
+      border: 1.5px solid var(--fg);
       border-radius: 12px;
       background: var(--bg);
       color: var(--fg);
       outline: none;
-      transition: border-color 0.15s ease;
       font-family: inherit;
     }
 
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--fg);
-    }
-
     .error-msg {
-      color: #000000;
-      font-size: 0.82rem;
-      margin-top: 6px;
-      min-height: 18px;
+      color: var(--fg);
+      font-size: 0.84rem;
       text-decoration: underline;
+      margin-top: 6px;
+      min-height: 20px;
     }
 
     /* Buttons */
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px 16px;
       font-size: 0.98rem;
-      font-weight: 600;
+      font-weight: 700;
       border-radius: 12px;
       border: 1.5px solid var(--fg);
       cursor: pointer;
       font-family: inherit;
-      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
-      text-align: center;
+      transition: transform 0.08s ease, background 0.15s ease, color 0.15s ease;
     }
 
     .btn:active {
@@ -304,373 +211,264 @@
       color: var(--fg);
     }
 
-    .btn-small {
-      width: auto;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      border-radius: 9px;
+    .btn-ghost {
+      background: var(--soft);
+      color: var(--fg);
+      border-color: var(--border);
     }
 
-    .btn-stack {
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    /* Exercise menu */
+    .exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .ex-card {
+      border: 1.5px solid var(--fg);
+      border-radius: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    /* Circuit Overview */
-    .station-list {
-      position: relative;
-      padding-left: 28px;
-      margin: 8px 0 18px;
-    }
-
-    .station-list::before {
-      content: "";
-      position: absolute;
-      left: 9px;
-      top: 12px;
-      bottom: 12px;
-      width: 1.5px;
-      background: var(--fg);
-    }
-
-    .station-item {
-      position: relative;
-      padding: 9px 0 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .station-item:last-child {
-      border-bottom: none;
-    }
-
-    .station-dot {
-      position: absolute;
-      left: -25px;
-      top: 14px;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
+      justify-content: space-between;
+      gap: 12px;
       background: var(--bg);
-      border: 2px solid var(--fg);
     }
 
-    .station-title {
-      font-weight: 600;
-      font-size: 0.94rem;
-    }
-
-    .station-meta {
-      font-size: 0.81rem;
-      color: var(--muted);
-    }
-
-    .rules-box {
-      border: 1px solid var(--border);
-      background: var(--soft);
-      border-radius: 12px;
-      padding: 13px 15px;
-      font-size: 0.85rem;
-      margin-bottom: 14px;
-    }
-
-    /* Active Exercise */
-    .station-header {
+    .ex-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
+      align-items: flex-start;
+      gap: 10px;
     }
 
-    .progress-bar {
-      width: 100%;
-      height: 3px;
-      background: var(--border);
-      border-radius: 2px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .progress-fill {
-      height: 100%;
+    .pts-badge {
+      border: 1.5px solid var(--fg);
       background: var(--fg);
-      width: 0%;
-      transition: width 0.3s ease;
+      color: var(--bg);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
-    .team-banner {
-      border: 1px solid var(--fg);
-      border-radius: 12px;
-      padding: 10px 13px;
-      font-size: 0.84rem;
+    .diagram-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
       background: var(--soft);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .illustration-card {
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--bg);
-      margin: 10px 0 14px;
-      min-height: 145px;
+      min-height: 128px;
     }
 
-    .illustration-card svg {
+    .diagram-box svg {
       width: 100%;
-      max-width: 240px;
-      height: 124px;
+      max-width: 250px;
+      height: 118px;
     }
 
-    .timer-box {
+    .ex-meta {
+      font-size: 0.86rem;
+      color: var(--fg);
+    }
+
+    .ex-meta p {
+      margin-bottom: 5px;
+    }
+
+    .ex-steps {
+      list-style: none;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .ex-steps li {
+      margin-bottom: 4px;
+    }
+
+    /* Camera & Session */
+    .camera-stage {
+      position: relative;
+      border: 2px solid var(--fg);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000000;
+      aspect-ratio: 16 / 10;
+      min-height: 250px;
+    }
+
+    video#cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    video#cam-video.no-mirror {
+      transform: none;
+    }
+
+    canvas#pose-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .cam-placeholder {
+      position: absolute;
+      inset: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: #ffffff;
+      background: #111111;
+      gap: 8px;
+    }
+
+    .cam-placeholder.hidden {
+      display: none;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .hud-box {
       border: 1.5px solid var(--fg);
       border-radius: 14px;
-      padding: 13px 16px;
-      margin-bottom: 14px;
+      padding: 12px;
+      text-align: center;
+      background: var(--bg);
     }
 
-    .timer-display {
-      font-size: 2.2rem;
+    .hud-val {
+      font-size: 1.45rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
-      line-height: 1;
+      line-height: 1.15;
     }
 
-    .timer-toggle {
+    .hud-lbl {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .status-strip {
+      border: 1.5px solid var(--fg);
+      border-radius: 12px;
+      padding: 10px 14px;
       background: var(--soft);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .timer-done {
+    .feedback-banner {
+      border: 2px solid var(--fg);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-banner.valid {
       background: var(--fg);
       color: var(--bg);
     }
 
-    .timer-done .timer-toggle {
-      background: var(--bg);
-      color: var(--fg);
-      border-color: var(--bg);
+    .feedback-banner.valid .muted-invert {
+      color: #d8d8d8;
     }
 
-    .instructions {
-      list-style: none;
-      margin-bottom: 14px;
-    }
-
-    .instructions li {
-      position: relative;
-      padding-left: 16px;
-      font-size: 0.9rem;
-      margin-bottom: 7px;
-      color: #222;
-    }
-
-    .instructions li::before {
-      content: "—";
-      position: absolute;
-      left: 0;
-      color: var(--muted);
-    }
-
-    .objective-note {
-      font-size: 0.83rem;
-      color: var(--muted);
-      border-left: 2px solid var(--fg);
-      padding-left: 10px;
-      margin-bottom: 12px;
-    }
-
-    /* Dashboard / Live Feed */
-    .dashboard-section {
-      border: 1.5px solid var(--fg);
-      border-radius: 16px;
-      padding: 15px;
-      background: var(--bg);
-      margin-top: 22px;
-    }
-
-    .dashboard-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
-    .pill-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      border: 1px solid var(--fg);
-      border-radius: 999px;
-      padding: 3px 9px;
-      white-space: nowrap;
-    }
-
-    .participants-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .participant-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
+    .meet-note {
+      border-left: 3px solid var(--fg);
+      padding: 10px 14px;
       background: var(--soft);
+      border-radius: 0 12px 12px 0;
       font-size: 0.86rem;
+      color: var(--fg);
     }
 
-    .participant-name {
-      font-weight: 700;
-    }
-
-    .participant-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .participant-pts {
-      font-weight: 700;
-      font-size: 0.85rem;
-      white-space: nowrap;
-    }
-
-    .log-list {
+    .history-list {
       list-style: none;
-      max-height: 240px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-bottom: 12px;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
     }
 
-    .log-item {
-      border-left: 2.5px solid var(--fg);
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
       background: var(--soft);
-      padding: 8px 11px;
-      border-radius: 0 8px 8px 0;
-      font-size: 0.85rem;
-    }
-
-    .log-time {
-      display: block;
-      font-size: 0.71rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .dashboard-actions {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.76rem;
-      color: var(--muted);
     }
 
-    /* Summary Cards */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 16px 0 20px;
+    @keyframes raiseArms {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes legExtend {
+      0%, 100% { stroke-dashoffset: 0; }
+      50% { stroke-dashoffset: -12; }
+    }
+    .anim-pulse {
+      animation: raiseArms 2.2s ease-in-out infinite;
+    }
+    .anim-dash {
+      stroke-dasharray: 5 5;
+      animation: legExtend 1.6s linear infinite;
     }
 
-    .stat-card {
-      border: 1.5px solid var(--fg);
-      border-radius: 14px;
-      padding: 16px 12px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 1.85rem;
-      font-weight: 700;
-      line-height: 1.1;
-    }
-
-    .stat-lbl {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .reflection-box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px;
-      background: var(--soft);
-      font-size: 0.89rem;
-    }
-
-    .reflection-box ul {
-      list-style: none;
-      margin-top: 8px;
-    }
-
-    .reflection-box li {
-      padding: 4px 0 4px 16px;
-      position: relative;
-    }
-
-    .reflection-box li::before {
-      content: "·";
-      position: absolute;
-      left: 4px;
-      font-weight: 700;
-    }
-
-    /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: var(--fg);
       color: var(--bg);
-      padding: 10px 20px;
+      padding: 11px 20px;
       border-radius: 999px;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
-      z-index: 100;
+      z-index: 200;
       white-space: nowrap;
     }
 
@@ -679,831 +477,681 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    .footer-note {
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 18px;
+    @media (max-width: 560px) {
+      .hud-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Top bar -->
     <header class="topbar">
       <div class="brand">
-        <svg width="24" height="24" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          <path d="M84 44 C82 22, 62 10, 42 14 C20 18, 10 38, 14 58 C18 80, 38 90, 58 86 C74 82, 84 68, 86 54" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+        <svg width="26" height="26" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M85 45 C82 20, 62 9, 40 14 C18 19, 9 40, 14 60 C19 81, 40 91, 61 86 C76 82, 86 68, 87 54" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="9" fill="#111"/>
         </svg>
-        <span>FitMe'</span>
+        <span>Fit'Me</span>
       </div>
-      <div class="topbar-right">
-        <button type="button" class="board-jump" onclick="scrollToDashboard()">Tableau</button>
-        <div class="score-pill" id="header-score" style="display:none;">0 pts</div>
+      <div class="topbar-meta">
+        <span class="pill pill-soft" id="top-user">Invité</span>
+        <span class="pill" id="top-points">0 pts</span>
       </div>
     </header>
 
     <!-- SCREEN 1: WELCOME -->
     <section id="screen-welcome" class="screen active">
-      <div class="enso-wrap">
+      <div class="hero">
         <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          <path d="M85 45 C82 20, 62 9, 40 14 C18 19, 9 40, 14 60 C19 81, 40 91, 61 86 C76 82, 86 68, 87 54" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+          <path d="M86 46 C83 20, 62 8, 39 13 C17 18, 8 40, 13 61 C18 82, 40 92, 62 87 C77 83, 87 69, 88 54" stroke="#111" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M35 55 L50 35 L65 55" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="jp-label">Atelier simple · lent · ample</span>
-        <h1>Bienvenue sur FitMe'</h1>
-        <p class="subtitle" style="margin-bottom:0;">Zéro matériel requis. Avancez à votre rythme, sans jugement.</p>
+        <span class="jp-label">静かな動き · Caméra & Rythme</span>
+        <h1>Fit'Me</h1>
+        <p class="subtitle">Interface épurée, noir & blanc. Compatible Google Meet, mobile, tablette et ordinateur.</p>
       </div>
 
-      <span class="jp-label">1. Choisissez votre séance</span>
-      <div class="mode-grid">
-        <button type="button" class="mode-btn selected" data-mode="collective" onclick="selectMode('collective')">
-          <span class="icon">◎</span>
-          <span class="label">Séance collective</span>
-        </button>
-        <button type="button" class="mode-btn" data-mode="individuelle" onclick="selectMode('individuelle')">
-          <span class="icon">○</span>
-          <span class="label">Séance individuelle</span>
-        </button>
-      </div>
-
-      <div class="field">
-        <label for="input-name">2. Votre prénom</label>
-        <input id="input-name" type="text" placeholder="Ex. Camille" autocomplete="given-name" maxlength="30" />
-        <div class="error-msg" id="name-error"></div>
-      </div>
-
-      <span class="jp-label">3. Équipe (optionnel — gagnez ensemble)</span>
-      <div class="team-grid">
-        <button type="button" class="team-btn selected" data-team="solo" onclick="selectTeamSize('solo')">Solo</button>
-        <button type="button" class="team-btn" data-team="duo" onclick="selectTeamSize('duo')">Duo (2)</button>
-        <button type="button" class="team-btn" data-team="trio" onclick="selectTeamSize('trio')">Trio (3)</button>
-      </div>
-
-      <div class="team-members-box" id="team-members-box" style="display:none;">
-        <div class="field" style="margin-bottom:10px;">
-          <label for="input-team-name">Nom de l'équipe</label>
-          <input id="input-team-name" type="text" placeholder="Ex. Équipe Matin" maxlength="30" />
+      <div class="card">
+        <div class="field">
+          <label for="input-firstname">Votre prénom</label>
+          <input id="input-firstname" type="text" placeholder="Ex. Camille" autocomplete="given-name" maxlength="32" />
+          <div class="error-msg" id="name-error"></div>
         </div>
-        <label style="font-size:0.82rem; font-weight:600;">Coéquipier(s) — saisissez un prénom ou choisissez un participant</label>
-        <div class="team-members-grid" id="team-mates-inputs"></div>
+        <button type="button" class="btn btn-primary" onclick="enterMenu()">Accéder aux exercices</button>
       </div>
 
-      <div class="btn-stack">
-        <button type="button" class="btn btn-primary" onclick="goToOverview()">Continuer</button>
-      </div>
-      <p class="footer-note">Parcours de 20 à 30 minutes · 5 stations</p>
-    </section>
-
-    <!-- SCREEN 2: OVERVIEW -->
-    <section id="screen-overview" class="screen">
-      <span class="jp-label" id="overview-mode-label">Séance collective</span>
-      <h2 id="overview-greeting">Bonjour !</h2>
-      <p class="subtitle">Voici votre parcours sous forme de stations. Dès que vous êtes prêt(e), appuyez sur Commencer.</p>
-
-      <div class="rules-box" id="overview-team-summary" style="display:none;"></div>
-
-      <div class="rules-box">
-        <div><strong>1er tour :</strong> 2:00 par station · <strong>+15 pts</strong> / exercice</div>
-        <div><strong>2e tour (optionnel) :</strong> 2:30 par station · <strong>+20 pts</strong> / exercice</div>
-      </div>
-
-      <div class="station-list" id="overview-stations"></div>
-
-      <div class="btn-stack">
-        <button type="button" class="btn btn-primary" onclick="startTour(1)">Commencer</button>
-        <button type="button" class="btn btn-secondary" onclick="showScreen('screen-welcome')">Retour</button>
+      <div class="meet-note">
+        <strong>Détection Google Meet :</strong> Dès que vous ouvrez un exercice, Fit'Me teste automatiquement si votre caméra est déjà active ou occupée par Google Meet. Sur ordinateur, un bouton permet aussi de capturer directement l'onglet Google Meet si le capteur est verrouillé.
       </div>
     </section>
 
-    <!-- SCREEN 3: ACTIVE EXERCISE -->
-    <section id="screen-exercise" class="screen">
-      <div class="station-header">
-        <span id="ex-tour-badge">Tour 1 · +15 pts</span>
-        <span id="ex-counter">Station 1 / 5</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="ex-progress"></div>
-      </div>
-
-      <div class="team-banner" id="ex-team-banner" style="display:none;"></div>
-
-      <h2 id="ex-title"></h2>
-      <div class="station-meta" id="ex-subtitle"></div>
-
-      <div class="illustration-card" id="ex-svg"></div>
-
-      <div class="timer-box" id="timer-box">
+    <!-- SCREEN 2: EXERCISE LIST -->
+    <section id="screen-menu" class="screen">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
         <div>
-          <span class="jp-label" style="margin-bottom:2px;" id="timer-status">Chronomètre</span>
-          <div class="timer-display" id="timer-display">02:00</div>
+          <span class="jp-label">Liste des exercices</span>
+          <h2 id="menu-greeting">Bonjour !</h2>
+          <p class="subtitle">Choisissez un exercice pour lancer la détection caméra.</p>
         </div>
-        <button type="button" class="timer-toggle" id="timer-toggle-btn" onclick="toggleTimer()">Pause</button>
+        <button type="button" class="btn btn-ghost" style="width:auto; padding:10px 16px;" onclick="quitSession()">Quitter la session</button>
       </div>
 
-      <ul class="instructions" id="ex-instructions"></ul>
-      <div class="objective-note" id="ex-objective"></div>
+      <div class="exercise-grid" id="exercise-grid"></div>
 
-      <div class="btn-stack">
-        <button type="button" class="btn btn-primary" id="complete-btn" onclick="completeExercise()">Terminer l'exercice (+15 pts)</button>
+      <div class="card card-soft">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3>Historique local (sans Firebase)</h3>
+          <span class="pill pill-soft" id="completed-count">0 validé</span>
+        </div>
+        <ul class="history-list" id="history-list"></ul>
       </div>
     </section>
 
-    <!-- SCREEN 4: TRANSITION TO TOUR 2 -->
-    <section id="screen-transition" class="screen">
-      <div class="enso-wrap">
-        <span class="jp-label">Fin du 1er tour</span>
-        <h1>Bravo !</h1>
-        <p class="subtitle" id="transition-text" style="margin-bottom:0;">Prenez une gorgée d'eau et soufflez quelques instants.</p>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-val" id="trans-score">75</div>
-          <div class="stat-lbl">Points</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val" id="trans-stations">5</div>
-          <div class="stat-lbl">Stations</div>
-        </div>
-      </div>
-
-      <div class="rules-box">
-        <strong>Envie de partir sur un 2e tour ?</strong><br />
-        Mêmes exercices, <strong>2:30</strong> par station et <strong>+20 points</strong> par exercice réalisé. À votre rythme !
-      </div>
-
-      <div class="btn-stack">
-        <button type="button" class="btn btn-primary" onclick="startTour(2)">Lancer le 2e tour (2:30 · +20 pts)</button>
-        <button type="button" class="btn btn-secondary" onclick="showSummary()">Terminer ma séance</button>
-      </div>
-    </section>
-
-    <!-- SCREEN 5: FINAL SUMMARY -->
-    <section id="screen-summary" class="screen">
-      <div class="enso-wrap">
-        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          <path d="M85 45 C82 20, 62 9, 40 14 C18 19, 9 40, 14 60 C19 81, 40 91, 61 86 C76 82, 86 68, 87 54" stroke="#111" stroke-width="7" stroke-linecap="round"/>
-          <path d="M34 52 L45 63 L67 39" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="jp-label">Séance terminée</span>
-        <h1 id="summary-title">Un grand merci !</h1>
-        <p class="subtitle" style="margin-bottom:0;">Hydratez-vous bien et prenez soin de vous.</p>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-val" id="final-score">0</div>
-          <div class="stat-lbl">Points totaux</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val" id="final-stations">0</div>
-          <div class="stat-lbl">Stations faites</div>
-        </div>
-      </div>
-
-      <div class="reflection-box">
-        <strong>Le mot de la fin : votre ressenti</strong>
-        <ul>
-          <li>Votre prénom</li>
-          <li>Comment est votre respiration là maintenant ?</li>
-          <li>Quel a été l'exercice le plus difficile ?</li>
-        </ul>
-      </div>
-
-      <div class="btn-stack">
-        <button type="button" class="btn btn-primary" onclick="restartApp()">Nouvelle séance</button>
-      </div>
-      <p class="footer-note">Prochaines séances collectives : chaque samedi matin vers 10h30 / 11h</p>
-    </section>
-
-    <!-- PERSISTENT DASHBOARD (Participants, Teams & Activity Log) -->
-    <aside class="dashboard-section" id="dashboard-section" aria-label="Tableau de bord en direct">
-      <div class="dashboard-head">
+    <!-- SCREEN 3: CAMERA & EXERCISE -->
+    <section id="screen-session" class="screen">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <div>
-          <span class="jp-label" style="margin-bottom:2px;">Journal persistant</span>
-          <h3 style="margin-bottom:0;">Tableau de bord</h3>
+          <span class="jp-label" id="session-meta-label">Exercice 1 · 01:00 · +30 pts</span>
+          <h2 id="session-title">Titre</h2>
         </div>
-        <span class="pill-badge" id="dashboard-count">0 participant</span>
+        <div class="btn-row" style="width:auto;">
+          <button type="button" class="btn btn-secondary" style="padding:10px 14px;" onclick="backToMenu()">Liste des exercices</button>
+          <button type="button" class="btn btn-ghost" style="padding:10px 14px;" onclick="quitSession()">Quitter la session</button>
+        </div>
       </div>
 
-      <span class="jp-label">Participants & équipes (points communs)</span>
-      <div class="participants-list" id="participants-list"></div>
-
-      <span class="jp-label">Activités récentes</span>
-      <ul class="log-list" id="activity-log"></ul>
-
-      <div class="dashboard-actions">
-        <span>Conservé sur cet appareil (localStorage)</span>
-        <button type="button" class="btn btn-secondary btn-small" onclick="clearSavedBoard()">Réinitialiser le tableau</button>
+      <div class="status-strip">
+        <span id="meet-detect-text">Vérification de la caméra en cours…</span>
+        <span class="pill pill-soft" id="meet-detect-badge">Analyse…</span>
       </div>
-    </aside>
+
+      <div class="camera-stage">
+        <video id="cam-video" playsinline muted autoplay></video>
+        <canvas id="pose-canvas"></canvas>
+        <div class="cam-placeholder" id="cam-placeholder">
+          <span class="jp-label" style="color:#cccccc;">Caméra en attente</span>
+          <strong id="placeholder-title">Détection de la caméra Google Meet…</strong>
+          <span id="placeholder-sub" style="font-size:0.84rem; color:#bbbbbb;">Si la caméra est libre ou partageable, elle s'affichera automatiquement.</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btn-toggle-cam" onclick="toggleCamera()">Allumer la caméra</button>
+        <button type="button" class="btn btn-secondary" id="btn-capture-meet" onclick="captureMeetTab()">Capturer l'onglet Google Meet</button>
+        <button type="button" class="btn btn-primary" id="btn-start-ex" onclick="startExercise()">Démarrer l'exercice</button>
+      </div>
+
+      <div class="hud-grid">
+        <div class="hud-box">
+          <div class="hud-val" id="timer-display">01:00</div>
+          <div class="hud-lbl">Chronomètre</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-val" id="motion-status">En attente</div>
+          <div class="hud-lbl">Analyse du corps</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-val" id="reward-display">+30 pts</div>
+          <div class="hud-lbl">Récompense</div>
+        </div>
+      </div>
+
+      <div class="feedback-banner" id="feedback-banner">
+        <div>
+          <span class="jp-label muted-invert" id="feedback-tag">Indication & correction</span>
+          <strong id="feedback-text">Vérification caméra en cours…</strong>
+        </div>
+        <button type="button" class="btn btn-secondary" style="width:auto; padding:9px 14px;" onclick="finishExercise(true)">Valider maintenant</button>
+      </div>
+
+      <div class="card card-soft">
+        <div class="diagram-box" id="session-diagram"></div>
+        <div class="ex-meta" id="session-details" style="margin-top:10px;"></div>
+      </div>
+    </section>
   </div>
 
-  <div class="toast" id="toast">+15 pts</div>
+  <div class="toast" id="toast">Exercice terminé !</div>
 
   <script>
-    const STORAGE_KEY = "fitme_board_v1";
+    const STORAGE_KEY = "fitme_v3_state";
 
     const EXERCISES = [
       {
-        shortLabel: "l'exercice 1",
-        title: "1. Réveil ample haut du corps & bassin",
-        subtitle: "Échauffement debout · Mouvement ample & lent",
-        objective: "Délier chaque articulation en douceur et ouvrir le buste.",
-        instructions: [
-          "Pieds larges, genoux souples, respiration profonde",
-          "Grands cercles lents avec les bras vers le haut et l'extérieur",
-          "Ouvrir la poitrine, étirer tout le buste, le dos et les côtés",
-          "Laisser le bassin et les hanches accompagner le mouvement"
+        id: 1,
+        title: "Exercice 1 — Étirements simples",
+        durationSec: 60,
+        durationLabel: "1 minute",
+        points: 30,
+        startPos: "Debout, les bras le long du corps.",
+        description: "Lever les bras et les mains le plus haut possible.",
+        steps: [
+          "Étape : Lever les bras et les mains le plus haut possible."
         ],
-        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="65" cy="24" r="9"/>
-          <line x1="65" y1="33" x2="65" y2="74"/>
-          <path d="M65 44 L36 22 M65 44 L94 22"/>
-          <path d="M65 74 L48 118 M65 74 L82 118"/>
-          <path d="M28 52 A38 38 0 0 1 36 16" stroke-dasharray="4 4" stroke-width="1.5"/>
-          <path d="M102 52 A38 38 0 0 0 94 16" stroke-dasharray="4 4" stroke-width="1.5"/>
-          <circle cx="178" cy="24" r="9"/>
-          <path d="M178 33 Q170 54 176 74"/>
-          <path d="M174 44 Q194 24 202 18 M174 44 L145 58"/>
-          <path d="M176 74 L158 118 M176 74 L196 118"/>
-          <path d="M142 36 A36 36 0 0 1 196 12" stroke-dasharray="4 4" stroke-width="1.5"/>
-        </svg>`
+        correctionHint: "Levez davantage les deux bras au-dessus de la tête et gardez le buste droit.",
+        validHint: "Amplitude validée : bras levés et posture alignée.",
+        diagram: `
+          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="62" cy="30" r="8"/>
+            <line x1="62" y1="38" x2="62" y2="76"/>
+            <line x1="62" y1="46" x2="46" y2="82"/>
+            <line x1="62" y1="46" x2="78" y2="82"/>
+            <line x1="62" y1="76" x2="52" y2="110"/>
+            <line x1="62" y1="76" x2="72" y2="110"/>
+            <path d="M110 60 H145 M138 53 L145 60 L138 67" stroke-width="2"/>
+            <g class="anim-pulse">
+              <circle cx="195" cy="38" r="8"/>
+              <line x1="195" y1="46" x2="195" y2="82"/>
+              <line x1="195" y1="52" x2="177" y2="12"/>
+              <line x1="195" y1="52" x2="213" y2="12"/>
+              <line x1="195" y1="82" x2="185" y2="112"/>
+              <line x1="195" y1="82" x2="205" y2="112"/>
+            </g>
+          </svg>`
       },
       {
-        shortLabel: "l'exercice 1 bis",
-        title: "1 bis. Étirement bras derrière la tête",
-        subtitle: "Étirement debout · Ouverture & inclinaison",
-        objective: "Ouvrir la cage thoracique, libérer les épaules et étirer les flancs.",
-        instructions: [
-          "Mains doucement derrière la tête, doigts entrelacés",
-          "Coudes bien ouverts et dégagés vers l'extérieur",
-          "Ouvrez la poitrine et grandissez la colonne vertébrale",
-          "Penchez-vous très légèrement sur un côté, puis sur l'autre",
-          "Respirez calmement : étirement doux, sans forcer"
+        id: 2,
+        title: "Exercice 2 — Échauffement musculaire allongé ou assis",
+        durationSec: 150,
+        durationLabel: "2:30 minutes",
+        points: 60,
+        startPos: "Position assise sur une chaise ou allongée sur le dos, genoux à moitié pliés et en l'air.",
+        description: "Mobilisation progressive des jambes.",
+        steps: [
+          "Étape 1 : Déplier les genoux et poser les jambes sur le sol.",
+          "Étape 2 : Replier et faire remonter lentement les genoux pour retourner dans la position de départ.",
+          "Étape 3 : Répéter plusieurs fois en augmentant progressivement le rythme, la vitesse."
         ],
-        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="65" cy="26" r="9"/>
-          <line x1="65" y1="35" x2="65" y2="76"/>
-          <path d="M65 44 L44 36 L57 22 M65 44 L86 36 L73 22"/>
-          <path d="M65 76 L50 118 M65 76 L80 118"/>
-          <circle cx="178" cy="28" r="9"/>
-          <path d="M176 37 Q170 57 175 76"/>
-          <path d="M173 45 L154 34 L170 23 M173 45 L196 42 L185 25"/>
-          <path d="M175 76 L158 118 M175 76 L194 118"/>
-          <path d="M148 56 Q146 42 156 32" stroke-dasharray="4 4" stroke-width="1.5"/>
-        </svg>`
+        correctionHint: "Dépliez bien les jambes vers le bas puis remontez lentement les genoux.",
+        validHint: "Mouvement fluide détecté : continuez à votre rythme.",
+        diagram: `
+          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="16" y1="104" x2="244" y2="104" stroke-width="1.6"/>
+            <circle cx="52" cy="76" r="8"/>
+            <path d="M60 80 H96 L112 58 L128 74"/>
+            <path d="M112 58 L138 102" class="anim-dash"/>
+            <circle cx="172" cy="76" r="8"/>
+            <path d="M180 80 H218 L236 102"/>
+          </svg>`
       },
       {
-        shortLabel: "l'exercice 2",
-        title: "2. Crawl arrière des bras",
-        subtitle: "Dynamique contrôlé · Amplitude maximale",
-        objective: "Mobiliser les épaules, ouvrir la cage thoracique, activer le rythme cardiaque.",
-        instructions: [
-          "Ancrage au sol, genoux déverrouillés, buste stable",
-          "Grands mouvements circulaires des bras vers l'arrière",
-          "Alterner bras droit et bras gauche comme un crawl arrière",
-          "Chercher l'amplitude maximale dans les épaules sans forcer"
+        id: 3,
+        title: "Exercice 3 — Les squats",
+        durationSec: 150,
+        durationLabel: "2:30 minutes",
+        points: 100,
+        startPos: "Debout les bras le long du corps ou assis sur une chaise, les bras le long du corps.",
+        description: "Flexion et extension contrôlées avec le dos droit.",
+        steps: [
+          "Étape 1 : Se baisser lentement en gardant le dos bien droit et plier les genoux.",
+          "Étape 2 : Remonter lentement en gardant le dos bien droit et déplier les genoux.",
+          "Étape 3 : Accélérer progressivement à votre rythme pour gagner en dynamisme."
         ],
-        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="122" cy="26" r="9"/>
-          <path d="M122 35 L118 72"/>
-          <path d="M118 72 L132 94 L124 118 M118 72 L106 94 L104 118"/>
-          <path d="M120 44 L158 18"/>
-          <path d="M120 44 L86 72"/>
-          <circle cx="120" cy="44" r="34" stroke-dasharray="5 5" stroke-width="1.4"/>
-          <path d="M151 28 L156 36 L147 36" stroke-width="1.8"/>
-          <path d="M89 60 L84 52 L93 52" stroke-width="1.8"/>
-        </svg>`
+        correctionHint: "Gardez le dos bien droit et descendez les hanches sans arrondir les épaules.",
+        validHint: "Squat aligné : bonne tenue du dos et des genoux.",
+        diagram: `
+          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="16" y1="108" x2="244" y2="108" stroke-width="1.6"/>
+            <circle cx="66" cy="24" r="8"/>
+            <line x1="66" y1="32" x2="66" y2="72"/>
+            <line x1="66" y1="42" x2="54" y2="74"/>
+            <line x1="66" y1="72" x2="58" y2="108"/>
+            <line x1="66" y1="72" x2="74" y2="108"/>
+            <path d="M112 60 H144 M137 53 L144 60 L137 67" stroke-width="2"/>
+            <circle cx="192" cy="50" r="8"/>
+            <path d="M192 58 L184 82 L202 88 L196 108"/>
+            <line x1="190" y1="66" x2="212" y2="76"/>
+          </svg>`
       },
       {
-        shortLabel: "l'exercice 3",
-        title: "3. Fentes latérales & balayage des bras",
-        subtitle: "Fitness cardio · Mouvements amples & dynamiques",
-        objective: "Activer le cardio, renforcer les jambes et mobiliser tout le corps en amplitude.",
-        instructions: [
-          "Écartez largement les pieds, fente latérale d'un côté",
-          "Poussez sur les jambes et basculez le poids de gauche à droite",
-          "Lancez de grands balayages amples et circulaires avec les bras",
-          "Engagez le buste, ouvrez la poitrine à chaque mouvement"
+        id: 4,
+        title: "Exercice 4 — Le vélo allongé ou assis",
+        durationSec: 150,
+        durationLabel: "2:30 minutes",
+        points: 250,
+        startPos: "Assise / assis sur une chaise ou allongé sur le dos, genoux pliés et remontés.",
+        description: "Pédalage alterné en augmentant progressivement le rythme.",
+        steps: [
+          "Étape 1 : Commencer à pédaler en alternant les jambes (gauche et droite) en augmentant progressivement le rythme.",
+          "Étape 2 : Faire le plus possible."
         ],
-        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="124" cy="28" r="9"/>
-          <path d="M122 37 L116 74"/>
-          <path d="M116 74 L74 118"/>
-          <path d="M116 74 L148 92 L154 118"/>
-          <path d="M120 46 L160 22 M120 46 L82 64"/>
-          <path d="M76 48 A46 46 0 0 1 164 16" stroke-dasharray="4 4" stroke-width="1.5"/>
-          <path d="M78 122 L158 122" stroke="#bbb" stroke-width="1.5"/>
-        </svg>`
-      },
-      {
-        shortLabel: "l'exercice 4",
-        title: "4. Sauter le plus haut possible",
-        subtitle: "Fitness intense · Allez à votre rythme",
-        objective: "Développer l'explosivité, faire monter le cardio et renforcer tout le corps.",
-        instructions: [
-          "Fléchissez légèrement les genoux pour prendre de l'élan",
-          "Poussez fort sur le sol et sautez le plus haut possible",
-          "Propulsez les deux bras bien haut vers le ciel à chaque saut",
-          "Atterrissez en souplesse et enchaînez en gérant votre souffle"
-        ],
-        svg: `<svg viewBox="0 0 240 130" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="65" cy="48" r="8"/>
-          <path d="M65 56 L58 84 L74 98 L62 118"/>
-          <path d="M63 64 L44 82"/>
-          <circle cx="172" cy="24" r="9"/>
-          <path d="M172 33 L172 68"/>
-          <path d="M172 42 L150 12 M172 42 L194 12"/>
-          <path d="M172 68 L158 100 M172 68 L186 100"/>
-          <line x1="152" y1="114" x2="192" y2="114" stroke-dasharray="3 3" stroke-width="1.5"/>
-          <path d="M116 74 L116 34 M109 42 L116 34 L123 42" stroke-width="1.6"/>
-        </svg>`
+        correctionHint: "Alternez bien jambe gauche et jambe droite dans un cercle régulier.",
+        validHint: "Rythme vélo détecté : excellente régularité.",
+        diagram: `
+          <svg viewBox="0 0 260 120" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="56" cy="48" r="8"/>
+            <path d="M64 52 L106 64"/>
+            <path d="M106 64 L148 44 L178 62"/>
+            <path d="M106 64 L142 88 L168 70"/>
+            <circle cx="164" cy="68" r="24" class="anim-dash" stroke-width="1.6"/>
+          </svg>`
       }
     ];
 
-    function defaultBoard() {
-      return {
-        participants: {},
-        teams: {},
-        logs: []
-      };
-    }
-
-    function loadBoard() {
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultBoard();
+        if (!raw) return { firstname: "", points: 0, history: [] };
         const parsed = JSON.parse(raw);
         return {
-          participants: parsed.participants || {},
-          teams: parsed.teams || {},
-          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          firstname: parsed.firstname || "",
+          points: Number(parsed.points) || 0,
+          history: Array.isArray(parsed.history) ? parsed.history : []
         };
-      } catch (e) {
-        return defaultBoard();
+      } catch {
+        return { firstname: "", points: 0, history: [] };
       }
     }
 
-    let board = loadBoard();
+    const appState = loadState();
+    let currentExercise = null;
+    let cameraStream = null;
+    let cameraActive = false;
+    let sourceMode = "none"; // "camera" | "meet-tab" | "none"
+    let exerciseRunning = false;
+    let secondsLeft = 60;
+    let timerInterval = null;
+    let analysisFrameId = null;
+    let prevGrayFrame = null;
+    let motionScore = 0;
+    let validFramesStreak = 0;
 
-    function saveBoard() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
-      } catch (e) {
-        // Storage indisponible
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHeader() {
+      document.getElementById("top-user").textContent = appState.firstname || "Invité";
+      document.getElementById("top-points").textContent = `${appState.points} pts`;
+    }
+
+    function setMeetStatus(text, badge) {
+      document.getElementById("meet-detect-text").textContent = text;
+      document.getElementById("meet-detect-badge").textContent = badge;
+    }
+
+    function enterMenu() {
+      const input = document.getElementById("input-firstname");
+      const err = document.getElementById("name-error");
+      const name = input.value.trim();
+      if (!name) {
+        err.textContent = "Merci d'indiquer votre prénom.";
+        input.focus();
+        return;
       }
+      err.textContent = "";
+      appState.firstname = name;
+      saveState();
+      updateHeader();
+      renderMenu();
+      showScreen("screen-menu");
     }
 
-    const state = {
-      mode: "collective",
-      name: "",
-      teamSize: "solo",
-      teamName: "",
-      teamMembers: [],
-      tour: 1,
-      stationIndex: 0,
-      score: 0,
-      completedStations: 0,
-      secondsLeft: 120,
-      paused: false,
-      timerId: null
-    };
+    function renderMenu() {
+      document.getElementById("menu-greeting").textContent = `Bonjour ${appState.firstname} !`;
+      document.getElementById("completed-count").textContent = `${appState.history.length} validé${appState.history.length > 1 ? "s" : ""}`;
 
-    function formatTimeNow() {
-      const d = new Date();
-      return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function addLog(message) {
-      board.logs.unshift({
-        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        message,
-        time: formatTimeNow()
-      });
-      if (board.logs.length > 80) board.logs.length = 80;
-      saveBoard();
-      renderDashboard();
-    }
-
-    function ensureParticipant(name, mode, teamId) {
-      const key = name.toLowerCase();
-      if (!board.participants[key]) {
-        board.participants[key] = {
-          name,
-          mode: mode || "collective",
-          teamId: teamId || null,
-          points: 0,
-          stations: 0
-        };
-      } else if (teamId) {
-        board.participants[key].teamId = teamId;
-      }
-      return board.participants[key];
-    }
-
-    function getActiveTeamMembers() {
-      if (state.teamSize === "solo") return [state.name];
-      const mates = state.teamMembers.map(m => m.trim()).filter(Boolean);
-      const all = [state.name, ...mates];
-      return [...new Map(all.map(n => [n.toLowerCase(), n])).values()];
-    }
-
-    function awardPointsToCurrentGroup(pts, exerciseLabel) {
-      const members = getActiveTeamMembers();
-      if (state.teamSize !== "solo" && members.length > 1) {
-        const teamId = (state.teamName || `Équipe ${members.join(" & ")}`).trim();
-        const teamLabel = teamId.toLowerCase();
-        if (!board.teams[teamLabel]) {
-          board.teams[teamLabel] = {
-            name: teamId,
-            size: state.teamSize,
-            members,
-            points: 0
-          };
-        }
-        board.teams[teamLabel].members = members;
-        board.teams[teamLabel].points += pts;
-
-        members.forEach(m => {
-          const p = ensureParticipant(m, state.mode, teamLabel);
-          p.points += pts;
-          if (m.toLowerCase() === state.name.toLowerCase()) {
-            p.stations += 1;
-          }
-        });
-        state.score = board.teams[teamLabel].points;
-        addLog(`${state.name} a terminé ${exerciseLabel} et a gagné ${pts} points (équipe ${teamId} : ${board.teams[teamLabel].points} pts)`);
-      } else {
-        const p = ensureParticipant(state.name, state.mode, null);
-        p.points += pts;
-        p.stations += 1;
-        state.score = p.points;
-        addLog(`${state.name} a terminé ${exerciseLabel} et a gagné ${pts} points`);
-      }
-      saveBoard();
-      updateScoreHeader();
-    }
-
-    function renderDashboard() {
-      const listEl = document.getElementById("participants-list");
-      const logEl = document.getElementById("activity-log");
-      const countEl = document.getElementById("dashboard-count");
-
-      const people = Object.values(board.participants);
-      countEl.textContent = `${people.length} participant${people.length > 1 ? "s" : ""}`;
-
-      if (people.length === 0) {
-        listEl.innerHTML = `<div class="participant-row"><span class="participant-sub">Aucun participant enregistré pour l'instant.</span></div>`;
-      } else {
-        const teams = Object.values(board.teams);
-        const teamCards = teams.map(t => `
-          <div class="participant-row" style="border-color:#111; background:#fff;">
-            <div>
-              <div class="participant-name">Équipe ${escapeHtml(t.name)} (${t.size})</div>
-              <div class="participant-sub">Membres : ${t.members.map(escapeHtml).join(", ")}</div>
-            </div>
-            <div class="participant-pts">${t.points} pts</div>
-          </div>
-        `);
-
-        const soloPeople = people
-          .filter(p => !p.teamId || !board.teams[p.teamId])
-          .sort((a, b) => b.points - a.points)
-          .map(p => `
-            <div class="participant-row">
+      const grid = document.getElementById("exercise-grid");
+      grid.innerHTML = EXERCISES.map(ex => `
+        <article class="ex-card">
+          <div>
+            <div class="ex-top">
               <div>
-                <div class="participant-name">${escapeHtml(p.name)}</div>
-                <div class="participant-sub">${p.mode === "collective" ? "Collective" : "Individuelle"} · ${p.stations} station${p.stations > 1 ? "s" : ""}</div>
+                <span class="jp-label">${ex.durationLabel}</span>
+                <h3>${ex.title}</h3>
               </div>
-              <div class="participant-pts">${p.points} pts</div>
+              <span class="pts-badge">+${ex.points} pts</span>
             </div>
-          `);
+            <div class="diagram-box" style="margin:10px 0;">${ex.diagram}</div>
+            <div class="ex-meta">
+              <p><strong>Position de départ :</strong> ${ex.startPos}</p>
+              <p><strong>Description :</strong> ${ex.description}</p>
+            </div>
+            <ul class="ex-steps">${ex.steps.map(s => `<li>${s}</li>`).join("")}</ul>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openExercise(${ex.id})">Choisir cet exercice</button>
+        </article>
+      `).join("");
 
-        listEl.innerHTML = [...teamCards, ...soloPeople].join("");
-      }
-
-      if (board.logs.length === 0) {
-        logEl.innerHTML = `<li class="log-item">Les accès aux exercices et validations apparaîtront ici en continu.</li>`;
+      const hist = document.getElementById("history-list");
+      if (!appState.history.length) {
+        hist.innerHTML = `<li class="history-item"><span>Aucun exercice encore validé.</span></li>`;
       } else {
-        logEl.innerHTML = board.logs.map(item => `
-          <li class="log-item">
-            <span>${escapeHtml(item.message)}</span>
-            <span class="log-time">${escapeHtml(item.time)}</span>
+        hist.innerHTML = appState.history.slice(0, 20).map(item => `
+          <li class="history-item">
+            <span><strong>${item.name}</strong> — ${item.exercise}</span>
+            <span>+${item.points} pts · ${item.time}</span>
           </li>
         `).join("");
       }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    function openExercise(id) {
+      currentExercise = EXERCISES.find(e => e.id === id);
+      if (!currentExercise) return;
 
-    function clearSavedBoard() {
-      board = defaultBoard();
-      saveBoard();
-      renderDashboard();
-      showToast("Tableau réinitialisé");
-    }
+      stopExerciseTimer();
+      exerciseRunning = false;
+      secondsLeft = currentExercise.durationSec;
 
-    function scrollToDashboard() {
-      document.getElementById("dashboard-section").scrollIntoView({ behavior: "smooth" });
-    }
+      document.getElementById("session-meta-label").textContent =
+        `Exercice ${currentExercise.id} · ${currentExercise.durationLabel} · +${currentExercise.points} pts`;
+      document.getElementById("session-title").textContent = currentExercise.title;
+      document.getElementById("reward-display").textContent = `+${currentExercise.points} pts`;
+      document.getElementById("session-diagram").innerHTML = currentExercise.diagram;
+      document.getElementById("session-details").innerHTML = `
+        <p><strong>Position de départ :</strong> ${currentExercise.startPos}</p>
+        <p><strong>Description :</strong> ${currentExercise.description}</p>
+        <ul class="ex-steps">${currentExercise.steps.map(s => `<li>${s}</li>`).join("")}</ul>
+      `;
 
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function selectMode(mode) {
-      state.mode = mode;
-      document.querySelectorAll(".mode-btn").forEach(btn => {
-        btn.classList.toggle("selected", btn.dataset.mode === mode);
-      });
-    }
-
-    function selectTeamSize(size) {
-      state.teamSize = size;
-      document.querySelectorAll(".team-btn").forEach(btn => {
-        btn.classList.toggle("selected", btn.dataset.team === size);
-      });
-
-      const box = document.getElementById("team-members-box");
-      const inputsWrap = document.getElementById("team-mates-inputs");
-
-      if (size === "solo") {
-        box.style.display = "none";
-        inputsWrap.innerHTML = "";
-        return;
-      }
-
-      box.style.display = "block";
-      const mateCount = size === "duo" ? 1 : 2;
-      const existingNames = Object.values(board.participants).map(p => p.name);
-
-      let html = "";
-      for (let i = 0; i < mateCount; i++) {
-        const options = existingNames
-          .map(n => `<option value="${escapeHtml(n)}">`)
-          .join("");
-        html += `
-          <div class="field" style="margin-bottom:0;">
-            <input type="text" class="mate-input" list="known-participants-${i}" placeholder="Prénom du coéquipier ${i + 1}" maxlength="30" />
-            <datalist id="known-participants-${i}">${options}</datalist>
-          </div>
-        `;
-      }
-      inputsWrap.innerHTML = html;
-    }
-
-    function goToOverview() {
-      const input = document.getElementById("input-name");
-      const err = document.getElementById("name-error");
-      const cleanName = input.value.trim();
-
-      if (!cleanName) {
-        err.textContent = "Merci d'indiquer votre prénom pour commencer.";
-        input.focus();
-        return;
-      }
-      err.textContent = "";
-      state.name = cleanName;
-      state.teamName = (document.getElementById("input-team-name")?.value || "").trim();
-      state.teamMembers = Array.from(document.querySelectorAll(".mate-input")).map(i => i.value.trim());
-
-      const members = getActiveTeamMembers();
-      let teamId = null;
-      if (state.teamSize !== "solo" && members.length > 1) {
-        const label = state.teamName || `Équipe ${members.join(" & ")}`;
-        teamId = label.toLowerCase();
-        if (!board.teams[teamId]) {
-          board.teams[teamId] = {
-            name: label,
-            size: state.teamSize,
-            members,
-            points: 0
-          };
-        }
-        state.score = board.teams[teamId].points;
-      } else {
-        const p = ensureParticipant(state.name, state.mode, null);
-        state.score = p.points;
-      }
-
-      members.forEach(m => ensureParticipant(m, state.mode, teamId));
-      saveBoard();
-      renderDashboard();
-      updateScoreHeader();
-
-      document.getElementById("overview-mode-label").textContent =
-        state.mode === "collective" ? "Séance collective" : "Séance individuelle";
-      document.getElementById("overview-greeting").textContent = `Bonjour ${state.name} !`;
-
-      const teamBox = document.getElementById("overview-team-summary");
-      if (state.teamSize !== "solo" && members.length > 1) {
-        teamBox.style.display = "block";
-        teamBox.innerHTML = `<strong>Mode ${state.teamSize.toUpperCase()} :</strong> ${escapeHtml(state.teamName || "Équipe")} · Membres : <strong>${members.map(escapeHtml).join(", ")}</strong> (points partagés)`;
-      } else {
-        teamBox.style.display = "none";
-      }
-
-      const list = document.getElementById("overview-stations");
-      list.innerHTML = EXERCISES.map(ex => `
-        <div class="station-item">
-          <div class="station-dot"></div>
-          <div class="station-title">${ex.title}</div>
-          <div class="station-meta">${ex.subtitle}</div>
-        </div>
-      `).join("");
-
-      showScreen("screen-overview");
-    }
-
-    function startTour(tourNumber) {
-      state.tour = tourNumber;
-      state.stationIndex = 0;
-      document.getElementById("header-score").style.display = "block";
-      updateScoreHeader();
-      loadStation();
-      showScreen("screen-exercise");
-    }
-
-    function updateScoreHeader() {
-      document.getElementById("header-score").textContent = `${state.score} pts`;
-    }
-
-    function loadStation() {
-      clearTimer();
-      const ex = EXERCISES[state.stationIndex];
-      const duration = state.tour === 1 ? 120 : 150;
-      const pts = state.tour === 1 ? 15 : 20;
-
-      state.secondsLeft = duration;
-      state.paused = false;
-
-      // Log access to exercise
-      const tourPrefix = state.tour === 2 ? " (Tour 2)" : "";
-      addLog(`${state.name} a accédé à ${ex.shortLabel}${tourPrefix}`);
-
-      document.getElementById("ex-tour-badge").textContent = `Tour ${state.tour} · +${pts} pts`;
-      document.getElementById("ex-counter").textContent = `Station ${state.stationIndex + 1} / ${EXERCISES.length}`;
-      document.getElementById("ex-progress").style.width = `${((state.stationIndex + 1) / EXERCISES.length) * 100}%`;
-
-      const banner = document.getElementById("ex-team-banner");
-      const members = getActiveTeamMembers();
-      if (state.teamSize !== "solo" && members.length > 1) {
-        banner.style.display = "flex";
-        banner.innerHTML = `<span><strong>${state.teamSize.toUpperCase()} :</strong> ${members.map(escapeHtml).join(", ")}</span><span>Points communs</span>`;
-      } else {
-        banner.style.display = "none";
-      }
-
-      document.getElementById("ex-title").textContent = ex.title;
-      document.getElementById("ex-subtitle").textContent = ex.subtitle;
-      document.getElementById("ex-svg").innerHTML = ex.svg;
-      document.getElementById("ex-instructions").innerHTML = ex.instructions.map(i => `<li>${i}</li>`).join("");
-      document.getElementById("ex-objective").textContent = `Objectif : ${ex.objective}`;
-      document.getElementById("complete-btn").textContent = `Terminer l'exercice (+${pts} pts)`;
-
-      const timerBox = document.getElementById("timer-box");
-      timerBox.classList.remove("timer-done");
-      document.getElementById("timer-status").textContent = "Chronomètre";
-      document.getElementById("timer-toggle-btn").textContent = "Pause";
+      // Afficher le bouton de capture d'onglet Meet seulement si getDisplayMedia existe
+      const canCaptureTab = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+      document.getElementById("btn-capture-meet").style.display = canCaptureTab ? "block" : "none";
 
       renderTimer();
-      startTimerInterval();
+      showScreen("screen-session");
+
+      if (!cameraActive) {
+        probeCameraAvailability();
+      }
+    }
+
+    async function probeCameraAvailability() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setMeetStatus("Accès caméra non supporté par ce navigateur.", "Indisponible");
+        document.getElementById("placeholder-title").textContent = "Caméra non disponible";
+        document.getElementById("placeholder-sub").textContent = "Vous pouvez tout de même utiliser le chronomètre et valider manuellement.";
+        setFeedback(false, "Mode sans caméra", "Cliquez sur Valider maintenant à la fin de l'exercice.");
+        return;
+      }
+
+      setMeetStatus("Test en amont de la caméra (vérification Google Meet)…", "Détection…");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false
+        });
+        attachStream(stream, "camera");
+        setMeetStatus("Caméra détectée et affichée en direct (prête même avec Meet).", "Caméra active");
+        setFeedback(false, "Caméra prête", "Cliquez sur Démarrer l'exercice pour lancer le chronomètre et l'analyse.");
+      } catch (err) {
+        const name = err && err.name ? err.name : "";
+        if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
+          setMeetStatus("Caméra occupée (probablement active sur Google Meet).", "Meet détecté / occupée");
+          document.getElementById("placeholder-title").textContent = "Caméra déjà utilisée par Google Meet";
+          document.getElementById("placeholder-sub").textContent =
+            "Sur ordinateur, cliquez sur « Capturer l'onglet Google Meet » pour afficher votre vidéo ici.";
+          setFeedback(false, "Caméra occupée", "Utilisez « Capturer l'onglet Google Meet » (ordinateur) ou le bouton Valider maintenant.");
+        } else if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          setMeetStatus("Autorisation caméra refusée par le navigateur.", "Permission requise");
+          document.getElementById("placeholder-title").textContent = "Autorisation caméra nécessaire";
+          document.getElementById("placeholder-sub").textContent = "Cliquez sur « Allumer la caméra » et autorisez l'accès.";
+          setFeedback(false, "En attente d'autorisation", "Autorisez la caméra ou utilisez Valider maintenant.");
+        } else {
+          setMeetStatus("Caméra non détectée automatiquement.", "En attente");
+          document.getElementById("placeholder-title").textContent = "Activez la caméra";
+          document.getElementById("placeholder-sub").textContent = "Cliquez sur « Allumer la caméra » pour démarrer.";
+          setFeedback(false, "En attente", "Allumez la caméra ou cliquez sur Valider maintenant.");
+        }
+      }
+    }
+
+    function attachStream(stream, mode) {
+      stopCamera();
+      cameraStream = stream;
+      sourceMode = mode;
+      const video = document.getElementById("cam-video");
+      video.srcObject = stream;
+      video.classList.toggle("no-mirror", mode === "meet-tab");
+      video.play().catch(() => {});
+
+      cameraActive = true;
+      prevGrayFrame = null;
+      document.getElementById("cam-placeholder").classList.add("hidden");
+      document.getElementById("btn-toggle-cam").textContent = "Couper la vidéo";
+      document.getElementById("motion-status").textContent = "Active";
+
+      stream.getVideoTracks().forEach(track => {
+        track.addEventListener("ended", () => {
+          stopCamera();
+          setMeetStatus("Flux vidéo arrêté.", "En veille");
+        });
+      });
+
+      startPoseAnalysisLoop();
+    }
+
+    async function toggleCamera() {
+      if (cameraActive) {
+        stopCamera();
+        setMeetStatus("Vidéo coupée.", "En veille");
+        return;
+      }
+      await probeCameraAvailability();
+    }
+
+    async function captureMeetTab() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        showToast("Non supporté sur ce navigateur mobile");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { cursor: "never" },
+          audio: false
+        });
+        attachStream(stream, "meet-tab");
+        setMeetStatus("Onglet Google Meet capturé et affiché en direct.", "Meet connecté");
+        setFeedback(false, "Flux Google Meet actif", "Cliquez sur Démarrer l'exercice pour lancer le chronomètre et l'analyse.");
+      } catch (err) {
+        showToast("Capture d'onglet annulée");
+      }
+    }
+
+    function stopCamera() {
+      if (analysisFrameId) {
+        cancelAnimationFrame(analysisFrameId);
+        analysisFrameId = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById("cam-video");
+      video.srcObject = null;
+      const canvas = document.getElementById("pose-canvas");
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+
+      cameraActive = false;
+      sourceMode = "none";
+      prevGrayFrame = null;
+      document.getElementById("cam-placeholder").classList.remove("hidden");
+      document.getElementById("btn-toggle-cam").textContent = "Allumer la caméra";
+      document.getElementById("motion-status").textContent = "En attente";
+    }
+
+    function startExercise() {
+      if (!currentExercise) return;
+      exerciseRunning = true;
+      secondsLeft = currentExercise.durationSec;
+      renderTimer();
+      stopExerciseTimer();
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        renderTimer();
+        if (secondsLeft <= 0) {
+          finishExercise(false);
+        }
+      }, 1000);
+      showToast("Exercice démarré !");
+    }
+
+    function stopExerciseTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
     }
 
     function renderTimer() {
-      const m = Math.floor(state.secondsLeft / 60);
-      const s = state.secondsLeft % 60;
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
       document.getElementById("timer-display").textContent =
         `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    function startTimerInterval() {
-      state.timerId = setInterval(() => {
-        if (state.paused) return;
-        if (state.secondsLeft > 0) {
-          state.secondsLeft--;
-          renderTimer();
-          if (state.secondsLeft === 0) {
-            onTimerFinish();
+    function setFeedback(isValid, tag, text) {
+      const banner = document.getElementById("feedback-banner");
+      banner.classList.toggle("valid", Boolean(isValid));
+      document.getElementById("feedback-tag").textContent = tag;
+      document.getElementById("feedback-text").textContent = text;
+    }
+
+    function startPoseAnalysisLoop() {
+      const video = document.getElementById("cam-video");
+      const canvas = document.getElementById("pose-canvas");
+      const ctx = canvas.getContext("2d");
+      const sampleCanvas = document.createElement("canvas");
+      const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+      const w = 96;
+      const h = 60;
+      sampleCanvas.width = w;
+      sampleCanvas.height = h;
+
+      const tick = () => {
+        if (!cameraActive) return;
+
+        if (canvas.width !== video.clientWidth || canvas.height !== video.clientHeight) {
+          canvas.width = video.clientWidth || 640;
+          canvas.height = video.clientHeight || 400;
+        }
+
+        sampleCtx.drawImage(video, 0, 0, w, h);
+        const frame = sampleCtx.getImageData(0, 0, w, h).data;
+        const gray = new Uint8Array(w * h);
+        let activePixels = 0;
+
+        for (let i = 0, p = 0; i < frame.length; i += 4, p++) {
+          const g = (frame[i] * 0.299 + frame[i + 1] * 0.587 + frame[i + 2] * 0.114) | 0;
+          gray[p] = g;
+          if (prevGrayFrame && Math.abs(g - prevGrayFrame[p]) > 24) {
+            activePixels++;
           }
         }
-      }, 1000);
+        prevGrayFrame = gray;
+
+        const ratio = activePixels / (w * h);
+        motionScore = Math.min(100, Math.round(ratio * 420));
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 7]);
+        ctx.strokeRect(canvas.width * 0.22, canvas.height * 0.08, canvas.width * 0.56, canvas.height * 0.84);
+        ctx.setLineDash([]);
+
+        if (exerciseRunning && currentExercise) {
+          if (motionScore >= 14) {
+            validFramesStreak++;
+            document.getElementById("motion-status").textContent = `Validé (${motionScore}%)`;
+            if (validFramesStreak > 12) {
+              setFeedback(true, "Mouvement valide", currentExercise.validHint);
+            }
+          } else {
+            validFramesStreak = 0;
+            document.getElementById("motion-status").textContent = "À corriger";
+            setFeedback(false, "Correction du mouvement", currentExercise.correctionHint);
+          }
+        }
+
+        analysisFrameId = requestAnimationFrame(tick);
+      };
+
+      analysisFrameId = requestAnimationFrame(tick);
     }
 
-    function clearTimer() {
-      if (state.timerId) {
-        clearInterval(state.timerId);
-        state.timerId = null;
-      }
-    }
-
-    function toggleTimer() {
-      if (state.secondsLeft === 0) {
-        state.secondsLeft = state.tour === 1 ? 120 : 150;
-        state.paused = false;
-        document.getElementById("timer-box").classList.remove("timer-done");
-        document.getElementById("timer-status").textContent = "Chronomètre";
-        document.getElementById("timer-toggle-btn").textContent = "Pause";
-        renderTimer();
-        clearTimer();
-        startTimerInterval();
-        return;
-      }
-      state.paused = !state.paused;
-      document.getElementById("timer-toggle-btn").textContent = state.paused ? "Reprendre" : "Pause";
-      document.getElementById("timer-status").textContent = state.paused ? "En pause" : "Chronomètre";
-    }
-
-    function playChime() {
+    function playSuccessSound() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = ctx.currentTime;
-        [523.25, 659.25].forEach((freq, i) => {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + i * 0.2);
-          gain.gain.setValueAtTime(0.001, now + i * 0.2);
-          gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.2 + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.2 + 0.9);
+          const start = ctx.currentTime + idx * 0.14;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.18, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + i * 0.2);
-          osc.stop(now + i * 0.2 + 0.95);
+          osc.start(start);
+          osc.stop(start + 0.5);
         });
-      } catch (e) {
-        // Audio indisponible
-      }
+      } catch {}
     }
 
-    function onTimerFinish() {
-      clearTimer();
-      playChime();
-      document.getElementById("timer-box").classList.add("timer-done");
-      document.getElementById("timer-status").textContent = "Temps écoulé";
-      document.getElementById("timer-toggle-btn").textContent = "Relancer";
+    function finishExercise(manual) {
+      if (!currentExercise) return;
+      stopExerciseTimer();
+      exerciseRunning = false;
+      playSuccessSound();
+
+      appState.points += currentExercise.points;
+      const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      appState.history.unshift({
+        name: appState.firstname,
+        exercise: currentExercise.title,
+        points: currentExercise.points,
+        time: now
+      });
+      saveState();
+      updateHeader();
+
+      showToast(`Bravo ${appState.firstname} ! +${currentExercise.points} pts`);
+      setFeedback(
+        true,
+        manual ? "Exercice validé" : "Exercice terminé",
+        `+${currentExercise.points} points ajoutés. Vous pouvez revenir à la liste des exercices.`
+      );
     }
 
-    function showToast(text) {
-      const toast = document.getElementById("toast");
-      toast.textContent = text;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1600);
+    function backToMenu() {
+      stopExerciseTimer();
+      exerciseRunning = false;
+      renderMenu();
+      showScreen("screen-menu");
     }
 
-    function completeExercise() {
-      clearTimer();
-      const ex = EXERCISES[state.stationIndex];
-      const pts = state.tour === 1 ? 15 : 20;
-      state.completedStations += 1;
-
-      awardPointsToCurrentGroup(pts, ex.shortLabel);
-      showToast(`+${pts} pts · Bravo ${state.name} !`);
-
-      if (state.stationIndex < EXERCISES.length - 1) {
-        state.stationIndex += 1;
-        loadStation();
-      } else if (state.tour === 1) {
-        document.getElementById("trans-score").textContent = state.score;
-        document.getElementById("trans-stations").textContent = state.completedStations;
-        document.getElementById("transition-text").textContent =
-          `Super travail ${state.name} ! Prenez une gorgée d'eau et soufflez quelques instants.`;
-        showScreen("screen-transition");
-      } else {
-        showSummary();
-      }
-    }
-
-    function showSummary() {
-      clearTimer();
-      document.getElementById("summary-title").textContent = `Bravo ${state.name} !`;
-      document.getElementById("final-score").textContent = state.score;
-      document.getElementById("final-stations").textContent = state.completedStations;
-      showScreen("screen-summary");
-    }
-
-    function restartApp() {
-      clearTimer();
-      state.score = 0;
-      state.completedStations = 0;
-      state.tour = 1;
-      state.stationIndex = 0;
-      document.getElementById("header-score").style.display = "none";
-      updateScoreHeader();
+    function quitSession() {
+      stopExerciseTimer();
+      stopCamera();
+      exerciseRunning = false;
+      currentExercise = null;
+      document.getElementById("input-firstname").value = "";
       showScreen("screen-welcome");
     }
 
-    // Initial render
-    renderDashboard();
+    updateHeader();
+    if (appState.firstname) {
+      document.getElementById("input-firstname").value = appState.firstname;
+    }
   </script>
 </body>
 </html>
